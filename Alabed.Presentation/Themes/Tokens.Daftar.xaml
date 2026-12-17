@@ -1,0 +1,55 @@
+<!-- Alabed skin: daftar (warm, default). v3 contrast fixes applied. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="BgColor">#F5ECDF</Color>
+  <Color x:Key="CardColor">#FBF6EC</Color>
+  <Color x:Key="CardBorderColor">#E7D9C4</Color>
+  <Color x:Key="PillColor">#FFFFFF</Color>
+  <Color x:Key="InkColor">#3C2412</Color>
+  <Color x:Key="MutColor">#7A5F45</Color>          <!-- v3: was #8A7457 (5.49 on card) -->
+  <Color x:Key="PrimaryColor">#B45309</Color>
+  <Color x:Key="PrimaryDarkColor">#8F4208</Color>
+  <Color x:Key="NavBgColor">#5A2D15</Color>
+  <Color x:Key="NavTextColor">#CFA98C</Color>      <!-- 5.33 on NavBg -->
+  <Color x:Key="NavActiveColor">#B45309</Color>    <!-- v3: was #C55E12; white on it 5.02 -->
+  <Color x:Key="SuccessColor">#1F5C3A</Color>      <!-- v3: was #2C6E49 (7.36 on card) -->
+  <Color x:Key="DangerColor">#B23C2A</Color>
+  <Color x:Key="WarningColor">#8A5A00</Color>      <!-- 5.39 on WarningBg -->
+  <Color x:Key="WarningBgColor">#FDF3E2</Color>
+  <Color x:Key="WarningBorderColor">#E8C98A</Color>
+
+  <SolidColorBrush x:Key="Bg" Color="{StaticResource BgColor}"/>
+  <SolidColorBrush x:Key="Card" Color="{StaticResource CardColor}"/>
+  <SolidColorBrush x:Key="CardBorder" Color="{StaticResource CardBorderColor}"/>
+  <SolidColorBrush x:Key="Pill" Color="{StaticResource PillColor}"/>
+  <SolidColorBrush x:Key="Ink" Color="{StaticResource InkColor}"/>
+  <SolidColorBrush x:Key="Mut" Color="{StaticResource MutColor}"/>
+  <SolidColorBrush x:Key="Primary" Color="{StaticResource PrimaryColor}"/>
+  <SolidColorBrush x:Key="PrimaryDark" Color="{StaticResource PrimaryDarkColor}"/>
+  <SolidColorBrush x:Key="NavBg" Color="{StaticResource NavBgColor}"/>
+  <SolidColorBrush x:Key="NavText" Color="{StaticResource NavTextColor}"/>
+  <SolidColorBrush x:Key="NavActive" Color="{StaticResource NavActiveColor}"/>
+  <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}"/>
+  <SolidColorBrush x:Key="Danger" Color="{StaticResource DangerColor}"/>
+  <SolidColorBrush x:Key="Warning" Color="{StaticResource WarningColor}"/>
+  <SolidColorBrush x:Key="WarningBg" Color="{StaticResource WarningBgColor}"/>
+  <SolidColorBrush x:Key="WarningBorder" Color="{StaticResource WarningBorderColor}"/>
+
+  <SolidColorBrush x:Key="GridHeaderBg" Color="#5A2D15"/>
+  <SolidColorBrush x:Key="GridHeaderText" Color="#F5ECE2"/>
+  <SolidColorBrush x:Key="GridRowAlt" Color="#F9F2E6"/>
+  <SolidColorBrush x:Key="GridSelectionBg" Color="#F3E3CB"/>
+  <SolidColorBrush x:Key="GridSelectionText" Color="#3C2412"/>
+  <SolidColorBrush x:Key="GridFooterBg" Color="#F9F2E6"/>
+  <SolidColorBrush x:Key="GridFooterText" Color="#3C2412"/>
+  <SolidColorBrush x:Key="GridBorder" Color="#E7D9C4"/>
+
+  <sys:Double xmlns:sys="clr-namespace:System;assembly=System.Runtime" x:Key="RowHeight">32</sys:Double>
+  <sys:Double xmlns:sys="clr-namespace:System;assembly=System.Runtime" x:Key="RowHeightComfortable">40</sys:Double>
+  <sys:Double xmlns:sys="clr-namespace:System;assembly=System.Runtime" x:Key="RowHeightDense">27</sys:Double>
+
+  <CornerRadius x:Key="RadiusCard">12</CornerRadius>
+  <CornerRadius x:Key="RadiusField">9</CornerRadius>
+  <CornerRadius x:Key="RadiusNav">18</CornerRadius>
+  <FontFamily x:Key="FontBody">pack://application:,,,/Assets/Fonts/#Cairo</FontFamily>
+</ResourceDictionary>

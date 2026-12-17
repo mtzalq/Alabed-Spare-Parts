@@ -1,0 +1,16 @@
+<Solution>
+  <Project Path="Alabed.Grid.Presentation/Alabed.Grid.Presentation.csproj" />
+  <Project Path="Alabed.Composition/Alabed.Composition.csproj" />
+  <Project Path="Alabed.Grid.Core/Alabed.Grid.Core.csproj" />
+  <Project Path="Alabed.Domain/Alabed.Domain.csproj" />
+    <Project Path="Alabed.Printing/Alabed.Printing.csproj" />
+  <Project Path="Alabed.Application/Alabed.Application.csproj" />
+  <Project Path="Alabed.Infrastructure/Alabed.Infrastructure.csproj" />
+  <Project Path="tests/Alabed.Domain.Tests/Alabed.Domain.Tests.csproj" />
+    <Project Path="tests/Alabed.Printing.Tests/Alabed.Printing.Tests.csproj" />
+  <Project Path="tests/Alabed.Application.Tests/Alabed.Application.Tests.csproj" />
+  <Project Path="tests/Alabed.Infrastructure.Tests/Alabed.Infrastructure.Tests.csproj" />
+  <Project Path="Alabed.Presentation.Core/Alabed.Presentation.Core.csproj" />
+  <Project Path="Alabed.Presentation/Alabed.Presentation.csproj" />
+  <Project Path="tests/Alabed.Presentation.Core.Tests/Alabed.Presentation.Core.Tests.csproj" />
+</Solution>

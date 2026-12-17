@@ -11,9 +11,9 @@
 المسارات الافتراضية:
 
 ```text
-%LocalAppData%\Rewaq\rewaq-trial.db
-%LocalAppData%\Rewaq\rewaq-training.db
-%LocalAppData%\Rewaq\autosave\*.json
+%LocalAppData%\Alabed\alabed-trial.db
+%LocalAppData%\Alabed\alabed-training.db
+%LocalAppData%\Alabed\autosave\*.json
 ```
 
 ## تمثيل القيم

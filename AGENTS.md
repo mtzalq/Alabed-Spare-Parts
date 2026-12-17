@@ -12,14 +12,14 @@
 6. `docs/ROADMAP.md`
 7. `docs/DECISIONS-AND-QUESTIONS.md`
 
-الوثائق داخل `docs/history/` تاريخية وتخص نسخًا أقدم؛ لا تعتبرها وصفًا للحالة الحالية إذا تعارضت مع الكود أو الوثائق الحالية.
+الوثائق الحالية داخل `docs/` هي مرجع الحالة؛ أصول النسخ الأقدم باقية على Google Drive ولا تدخل هوية المشروع الحالية.
 
 ## حقيقة النسخة
 
-- الأساس هو `alabed-src-2026-12-10-stage12.zip`، وهو تطوير خطي لاحق لـ Rewaq v1.38-wip48.
+- الأساس هو `alabed-src-2026-12-10-stage12.zip`، أحدث وأكمل نسخة مصدر تم فحصها.
 - schema الحالية في الكود: 21.
 - التطبيق WPF/.NET 10 وSQLite محلي، لمستخدم واحد وجهاز واحد.
-- اسم المنتج الظاهر «العابد لقطع الغيار»، بينما أسماء المشاريع والـ namespaces ومسار البيانات ما زالت `Rewaq` للتوافق.
+- اسم المنتج والمشاريع والـ namespaces ومسار البيانات كلها `Alabed` / «العابد لقطع الغيار».
 - لم يُثبت التشغيل والطباعة على Windows حقيقي بعد.
 
 ## قواعد لا تُكسر
@@ -57,8 +57,8 @@
 ## أوامر التحقق
 
 ```powershell
-dotnet build Rewaq.slnx -c Release
-dotnet test Rewaq.slnx -c Release
+dotnet build Alabed.slnx -c Release
+dotnet test Alabed.slnx -c Release
 ```
 
 على Linux ينجح البناء والاختبارات غير المرئية، لكنه لا يثبت WPF أو الطباعة. أي تغيير XAML يحتاج فحصًا بصريًا على Windows قبل اعتباره مقبولًا.
@@ -72,6 +72,6 @@ dotnet test Rewaq.slnx -c Release
 
 ## Git والنشر
 
-- لا تنشئ remote ولا تنشر على GitHub إلا بعد قرار صريح من Wenza بشأن الاسم وPublic/Private.
-- التوصية الحالية: مستودع **Private** باسم `Alabed-Spare-Parts` حتى تُحسم التراخيص والخصوصية واسم المنتج النهائي.
+- المستودع الرسمي Public: `https://github.com/mtzalq/Alabed-Spare-Parts`.
+- لا تنشر بيانات حقيقية أو أسرارًا في المستودع العام، وراجع التراخيص قبل أي توزيع تجاري.
 - لا تعيد إدخال ZIPs أو حزم Windows أو قواعد البيانات إلى تاريخ Git.

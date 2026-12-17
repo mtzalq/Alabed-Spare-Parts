@@ -11,35 +11,35 @@
 ## أوامر أساسية
 
 ```powershell
-dotnet restore Rewaq.slnx
-dotnet build Rewaq.slnx -c Release
-dotnet test Rewaq.slnx -c Release
+dotnet restore Alabed.slnx
+dotnet build Alabed.slnx -c Release
+dotnet test Alabed.slnx -c Release
 ```
 
 تشغيل منفصل عند الحاجة:
 
 ```powershell
-dotnet test tests/Rewaq.Domain.Tests -c Release
-dotnet test tests/Rewaq.Infrastructure.Tests -c Release
-dotnet test tests/Rewaq.Presentation.Core.Tests -c Release
-dotnet test tests/Rewaq.Printing.Tests -c Release
+dotnet test tests/Alabed.Domain.Tests -c Release
+dotnet test tests/Alabed.Infrastructure.Tests -c Release
+dotnet test tests/Alabed.Presentation.Core.Tests -c Release
+dotnet test tests/Alabed.Printing.Tests -c Release
 ```
 
-مشروع `Rewaq.Application.Tests` موجود في الحل لكنه فارغ؛ لا تعتبره تغطية لخدمات Application.
+مشروع `Alabed.Application.Tests` موجود في الحل لكنه فارغ؛ لا تعتبره تغطية لخدمات Application.
 
 ## تشغيل التطبيق
 
 على Windows:
 
 ```powershell
-dotnet run --project Rewaq.Presentation -c Release
+dotnet run --project Alabed.Presentation -c Release
 ```
 
 تدريب:
 
 ```powershell
-dotnet run --project Rewaq.Presentation -c Release -- --training
-dotnet run --project Rewaq.Presentation -c Release -- --training --fresh-training
+dotnet run --project Alabed.Presentation -c Release -- --training
+dotnet run --project Alabed.Presentation -c Release -- --training --fresh-training
 ```
 
 بيانات التدريب تستخدم `assets/sample-items.txt` الاصطناعي. قاعدة المحل الحقيقية لا تُبذر بأصناف العينة.
@@ -49,13 +49,13 @@ dotnet run --project Rewaq.Presentation -c Release -- --training --fresh-trainin
 أمر مقترح لنسخة x64 ذاتية الاحتواء:
 
 ```powershell
-dotnet publish Rewaq.Presentation -c Release -r win-x64 --self-contained true
+dotnet publish Alabed.Presentation -c Release -r win-x64 --self-contained true
 ```
 
 وأمر framework-dependent:
 
 ```powershell
-dotnet publish Rewaq.Presentation -c Release -r win-x64 --self-contained false
+dotnet publish Alabed.Presentation -c Release -r win-x64 --self-contained false
 ```
 
 الثانية تحتاج .NET Desktop Runtime 10 x64 على جهاز التشغيل. لم تُثبت أي حزمة نشر من النسخة النظيفة على جهاز Windows نظيف بعد، فلا تعتبر الأمر بوابة إصدار مغلقة.

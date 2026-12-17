@@ -1,0 +1,36 @@
+<!-- Settings: print section (shop header, default paper, silent print). Saved to the DB settings table. -->
+<UserControl x:Class="Alabed.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources><BooleanToVisibilityConverter x:Key="BoolVisSet"/></UserControl.Resources>
+  <Border Style="{StaticResource CardPanel}" MaxWidth="560" HorizontalAlignment="Right" VerticalAlignment="Top">
+    <StackPanel>
+      <TextBlock Text="إعدادات الطباعة" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+      <TextBlock Margin="0,12,0,2" Text="اسم المحل (بيظهر فوق الفاتورة)" Foreground="{DynamicResource Ink}"/>
+      <TextBox Style="{StaticResource Field}" Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}"/>
+      <TextBlock Margin="0,10,0,2" Text="العنوان" Foreground="{DynamicResource Ink}"/>
+      <TextBox Style="{StaticResource Field}" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"/>
+      <TextBlock Margin="0,10,0,2" Text="التليفون" Foreground="{DynamicResource Ink}"/>
+      <TextBox Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"/>
+      <TextBlock Margin="0,10,0,2" Text="الورق الافتراضي" Foreground="{DynamicResource Ink}"/>
+      <ComboBox ItemsSource="{x:Static vm:SettingsViewModel.PaperOptions}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding PaperKey}" Width="180" HorizontalAlignment="Right"
+                xmlns:vm="clr-namespace:Alabed.Presentation.Core.Settings;assembly=Alabed.Presentation.Core"/>
+      <CheckBox Margin="0,12,0,0" IsChecked="{Binding SilentPrintOnPost}" Content="اطبع على الطابعة الافتراضية أول ما أرحّل الفاتورة (من غير معاينة)" Foreground="{DynamicResource Ink}"/>
+      <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" FontWeight="Bold" Text="{Binding Message}">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <Button Style="{StaticResource BtnPrimary}" Margin="0,12,0,0" HorizontalAlignment="Right" Content="حفظ" IsDefault="True" Command="{Binding SaveCommand}"/>
+      <Separator Margin="0,16,0,8"/>
+      <StackPanel>
+        <TextBlock FontWeight="Bold" Text="تتبّع المخزون: شغال دايمًا" Foreground="{DynamicResource Ink}"/>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Mut}" Text="مينفعش يتباع صنف رصيده صفر، ومفيش رصيد بالسالب في أي حتة في البرنامج."/>
+        <Separator Margin="0,12,0,8"/>
+      </StackPanel>
+      <Button Style="{StaticResource Btn}" HorizontalAlignment="Right" Content="استرجاع نسخة احتياطية" Command="{Binding OpenRestoreCommand}"/>
+    </StackPanel>
+  </Border>
+</UserControl>

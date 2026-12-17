@@ -1,0 +1,132 @@
+<!-- New item card, spare-parts template (MD-09): no expiry, batch or breakage fields. OEM and alternate names are searchable. -->
+<UserControl x:Class="Alabed.Views.ProductCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources><BooleanToVisibilityConverter x:Key="BoolToVis"/></UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Border Style="{StaticResource CardPanel}" MaxWidth="640" HorizontalAlignment="Right">
+      <StackPanel>
+        <TextBlock Text="دوّر على صنف موجود عشان تعدله" Foreground="{DynamicResource Ink}"/>
+        <DockPanel Margin="0,4,0,0" LastChildFill="True">
+          <Button DockPanel.Dock="Left" Style="{StaticResource BtnPrimary}" Content="دوّر" Command="{Binding SearchCommand}" Margin="8,0,0,0"/>
+          <TextBox Style="{StaticResource Field}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding SearchCommand}"/></TextBox.InputBindings>
+          </TextBox>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Results}" Margin="0,6,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button HorizontalContentAlignment="Right" Margin="0,2,0,0" Padding="8,4"
+                      Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                <TextBlock><Run Text="{Binding Name, Mode=OneWay}" FontWeight="Bold"/><Run Text="  "/><Run Text="{Binding Code, Mode=OneWay}"/></TextBlock>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Separator Margin="0,12,0,0"/>
+        <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}" Margin="0,8,0,0"/>
+        <TextBlock Text="اسم الصنف *" Margin="0,12,0,4" Foreground="{DynamicResource Ink}"/>
+        <TextBox Style="{StaticResource Field}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+        <WrapPanel Margin="0,10,0,0">
+          <StackPanel Margin="0,0,14,0"><TextBlock Text="الكود (سيبه فاضي ونعمله احنا)" Foreground="{DynamicResource Ink}"/>
+            <TextBox Style="{StaticResource Field}" Width="170" FlowDirection="LeftToRight" Margin="0,4,0,0" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+          <StackPanel Margin="0,0,14,0"><TextBlock Text="الباركود" Foreground="{DynamicResource Ink}"/>
+            <TextBox Style="{StaticResource Field}" Width="170" FlowDirection="LeftToRight" Margin="0,4,0,0" Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+          <StackPanel><TextBlock Text="رقم OEM" Foreground="{DynamicResource Ink}"/>
+            <TextBox Style="{StaticResource Field}" Width="170" FlowDirection="LeftToRight" Margin="0,4,0,0" Text="{Binding Oem, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+        </WrapPanel>
+        <TextBlock Text="أسماء بديلة وأرقام تجارية (واحد في كل سطر)" Margin="0,10,0,4" Foreground="{DynamicResource Ink}"/>
+        <TextBox Style="{StaticResource Field}" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Text="{Binding AliasesText, UpdateSourceTrigger=PropertyChanged}"/>
+        <!-- Units: the first unit is the base (smallest). Other units are hidden until asked for. -->
+        <TextBlock Text="الوحدة الأساسية (أصغر وحدة بتبيعها)" Margin="0,12,0,4" Foreground="{DynamicResource Ink}"/>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <TextBox Grid.Column="0" Style="{StaticResource Field}" IsEnabled="{Binding CanEditBaseUnit}" Text="{Binding BaseUnitText, UpdateSourceTrigger=PropertyChanged}"/>
+          <Button Grid.Column="1" Style="{StaticResource Btn}" HorizontalAlignment="Right" Content="وحدات تانية" Command="{Binding ToggleUnitsEditorCommand}"/>
+        </Grid>
+        <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowUnitsEditor, Converter={StaticResource BoolToVis}}">
+          <ItemsControl ItemsSource="{Binding UnitRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,3">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="70"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox Grid.Column="0" Style="{StaticResource Field}" Text="{Binding UnitName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNew}"/>
+                  <TextBlock Grid.Column="1" Text="يساوي" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                  <TextBox Grid.Column="2" Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding FactorText, UpdateSourceTrigger=PropertyChanged}"/>
+                  <TextBlock Grid.Column="3" Text="{Binding BaseUnitName}" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                  <WrapPanel Grid.Column="4" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding Hint}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Mut}" FontSize="12"/>
+                    <Button Style="{StaticResource Btn}" Content="شيل" Command="{Binding DataContext.RemoveUnitRowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                  </WrapPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Style="{StaticResource Btn}" HorizontalAlignment="Right" Margin="0,6,0,0" Content="أضف وحدة" Command="{Binding AddUnitRowCommand}"/>
+        </StackPanel>
+        <WrapPanel Margin="0,12,0,0">
+          <TextBlock Text="سعر البيع (ج):" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="100" FlowDirection="LeftToRight" Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="سعر الشراء (ج):" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="100" FlowDirection="LeftToRight" ToolTip="مش لازم. لو كتبته بيظهر تلقائي في فاتورة الشراء." Text="{Binding PurchaseCostText, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="الحد الأدنى للمخزون:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="100" FlowDirection="LeftToRight" Text="{Binding MinStockText, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding SaveCommand}"/></TextBox.InputBindings>
+          </TextBox>
+        </WrapPanel>
+        <!-- Named extra sale prices (جملة / قطاعي...). Hidden until asked for. -->
+        <Button Style="{StaticResource Btn}" HorizontalAlignment="Right" Margin="0,8,0,0" Content="أسعار تانية" Command="{Binding TogglePricesEditorCommand}"/>
+        <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowPricesEditor, Converter={StaticResource BoolToVis}}">
+          <ItemsControl ItemsSource="{Binding PriceRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,3">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="100"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBox Grid.Column="0" Style="{StaticResource Field}" Text="{Binding ListName, UpdateSourceTrigger=PropertyChanged}"/>
+                  <TextBlock Grid.Column="1" Text="سعره (ج)" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                  <TextBox Grid.Column="2" Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"/>
+                  <Button Grid.Column="3" Style="{StaticResource Btn}" HorizontalAlignment="Right" Content="شيل" Command="{Binding DataContext.RemovePriceRowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Style="{StaticResource Btn}" HorizontalAlignment="Right" Margin="0,6,0,0" Content="أضف سعر" Command="{Binding AddPriceRowCommand}"/>
+        </StackPanel>
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="Bold" Margin="0,12,0,0">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <WrapPanel Margin="0,12,0,0">
+          <Button Style="{StaticResource BtnPrimary}" Margin="0,0,0,6" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}"/>
+          <Button Margin="8,0,0,0" Padding="10,4" Content="احفظ برضه" Command="{Binding SaveAnywayCommand}" Visibility="{Binding AskSameName, Converter={StaticResource BoolToVis}}"/>
+          <Button Margin="8,0,0,0" Padding="10,4" Content="افتح الصنف الموجود" Command="{Binding OpenExistingCommand}" Visibility="{Binding AskSameName, Converter={StaticResource BoolToVis}}"/>
+          <Button Margin="8,0,0,0" Padding="10,4" Content="{Binding ArchiveLabel}" Command="{Binding ToggleArchiveCommand}" Visibility="{Binding CanArchive, Converter={StaticResource BoolToVis}}"/>
+          <Button Margin="8,0,0,0" Padding="10,4" Content="حركة الصنف" Command="{Binding ShowMovementsCommand}" Visibility="{Binding CanArchive, Converter={StaticResource BoolToVis}}"/>
+          <Button Margin="8,0,0,0" Padding="10,4" Content="صنف جديد فاضي" Command="{Binding StartNewCommand}"/>
+        </WrapPanel>
+          <TextBlock Text="حفظ الصنف مش بينزّل رصيد في المخزن. نزّل رصيده بفاتورة شراء أو جرد افتتاحي قبل ما تبيعه." Margin="0,8,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Mut}"/>
+        <StackPanel Margin="0,14,0,0" Visibility="{Binding ShowMovements, Converter={StaticResource BoolToVis}}">
+          <TextBlock Text="حركة الصنف" FontSize="15" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+          <TextBlock Text="{Binding MovementsNote}" Margin="0,4,0,6" FontWeight="Bold" Foreground="{DynamicResource Ink}"/>
+          <DataGrid Style="{StaticResource AlabedGrid}" MaxHeight="320" ItemsSource="{Binding Movements}" IsReadOnly="True" CanUserAddRows="False" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="تاريخ العمل" Width="145" Binding="{Binding DateText, Mode=OneWay}"/>
+              <DataGridTextColumn Header="النوع" Width="110" Binding="{Binding TypeText, Mode=OneWay}"/>
+              <DataGridTextColumn Header="المستند" Width="110" Binding="{Binding SourceText, Mode=OneWay}"/>
+              <DataGridTextColumn Header="المخزن" Width="100" Binding="{Binding Warehouse, Mode=OneWay}"/>
+              <DataGridTextColumn Header="الكمية" Width="90" Binding="{Binding QuantityText, Mode=OneWay}"/>
+              <DataGridTextColumn Header="التكلفة" Width="90" Binding="{Binding CostText, Mode=OneWay}"/>
+              <DataGridTextColumn Header="الرصيد بعدها" Width="*" Binding="{Binding BalanceText, Mode=OneWay}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <Button Style="{StaticResource Btn}" Margin="0,6,0,0" HorizontalAlignment="Right" Content="اقفل" Command="{Binding HideMovementsCommand}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

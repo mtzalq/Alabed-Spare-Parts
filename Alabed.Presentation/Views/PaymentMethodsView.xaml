@@ -1,0 +1,48 @@
+<!-- Payment methods (11.4): add a method, and stop/start it. Stopping is not deleting: old vouchers keep their method. -->
+<UserControl x:Class="Alabed.Views.PaymentMethodsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource CardPanel}" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Text="طرق الدفع" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+        <TextBlock Text="الإيقاف بيخفي الطريقة من السندات الجديدة، وكل سند قديم بيفضل زي ما هو. مفيش حذف." Margin="0,6,0,0" Foreground="{DynamicResource Mut}" TextWrapping="Wrap"/>
+        <WrapPanel Margin="0,10,0,0">
+          <TextBlock Text="الاسم:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="220" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding AddCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <CheckBox Margin="14,0,0,0" VerticalAlignment="Center" Content="نقدية" IsChecked="{Binding NewIsCash}"/>
+          <Button Style="{StaticResource BtnPrimary}" Margin="14,0,0,0" Content="إضافة" Command="{Binding AddCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0" Margin="0,0,0,10">
+      <DataGrid Style="{StaticResource AlabedGrid}" BorderThickness="0" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsReadOnly="True" CanUserAddRows="False" SelectionUnit="FullRow">
+        <DataGrid.RowStyle>
+          <Style TargetType="DataGridRow">
+            <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Mut}"/></DataTrigger></Style.Triggers>
+          </Style>
+        </DataGrid.RowStyle>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="الاسم" Width="*" Binding="{Binding Name, Mode=OneWay}"/>
+          <DataGridTextColumn Header="نوعها" Width="110" Binding="{Binding CashText, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الحالة" Width="110" Binding="{Binding StatusText, Mode=OneWay}"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+    <Border Grid.Row="2" Style="{StaticResource CardPanel}">
+      <StackPanel>
+        <TextBlock Text="{Binding Message}" Margin="0,0,0,8" TextWrapping="Wrap" FontWeight="Bold">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <Button Style="{StaticResource Btn}" HorizontalAlignment="Right" Content="إيقاف / تشغيل المختارة" Command="{Binding ToggleActiveCommand}"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

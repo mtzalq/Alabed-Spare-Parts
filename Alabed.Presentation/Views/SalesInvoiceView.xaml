@@ -1,0 +1,446 @@
+<!-- Sales invoice, bound to SalesInvoiceViewModel. Keys: F9 save+post (via the window key table), Enter in search adds the top result or a scanned barcode. -->
+<UserControl x:Class="Alabed.Views.SalesInvoiceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Alabed.Controls"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources>
+    <local:HasItemsConverter xmlns:local="clr-namespace:Alabed" x:Key="HasItems"/>
+    <local:NotNullToVisibilityConverter xmlns:local="clr-namespace:Alabed" x:Key="NotNullVis"/>
+    <BooleanToVisibilityConverter x:Key="BoolVis"/>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Training mode banner (PO-24b / SYS-09): shown only when the flag is on -->
+    <Border Grid.Row="0" Margin="0,0,0,8" Background="{DynamicResource WarningBg}" BorderBrush="{DynamicResource WarningBorder}">
+      <Border.Style>
+        <Style TargetType="Border" BasedOn="{StaticResource CardPanel}">
+          <Setter Property="Visibility" Value="Collapsed"/>
+          <Style.Triggers><DataTrigger Binding="{Binding IsTrainingMode}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+        </Style>
+      </Border.Style>
+      <TextBlock Text="وضع التدريب: البيانات دي للتعلم بس ومش هتأثر على حساباتك" FontWeight="Bold" Foreground="{DynamicResource Warning}"/>
+    </Border>
+
+    <!-- Header: only what is wired. Balance/credit chips come with the customer picker (F7). -->
+    <Border Grid.Row="1" Style="{StaticResource CardPanel}" Margin="0,0,0,10" IsEnabled="{Binding HasNoDialog}">
+      <StackPanel>
+        <WrapPanel Margin="0,6,0,6" DataContext="{Binding Warehouse}">
+          <TextBlock Text="المخزن (مطلوب):" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="210" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" DisplayMemberPath="DisplayName">
+            <ComboBox.Style><Style TargetType="ComboBox"><Style.Triggers><DataTrigger Binding="{Binding IsLocked}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+          </ComboBox>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="إدارة المخازن وتعيين الرئيسي" Command="{Binding ManageCommand}"/>
+        </WrapPanel>
+
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+            <Border Style="{StaticResource Chip}" Margin="0,0,10,4"><TextBlock FontWeight="Bold" Foreground="{DynamicResource Ink}"><Run Text="العميل: "/><Run Text="{Binding CustomerName, Mode=OneWay}"/></TextBlock></Border>
+            <Border Style="{StaticResource Chip}" Margin="0,0,10,4" Visibility="{Binding HasBalance, Converter={StaticResource BoolVis}}"><TextBlock FontSize="12" Foreground="{DynamicResource Ink}" Text="{Binding BalanceText}"/></Border>
+            <Button Style="{StaticResource Btn}" Margin="0,0,10,4" Content="اختار عميل (F7)" Command="{Binding OpenCustomerPickerCommand}" Visibility="{Binding HasPartyPicker, Converter={StaticResource BoolVis}}"/>
+            <Button x:Name="BriefButton" Style="{StaticResource Btn}" Margin="0,0,10,4" Content="فواتيره ▾" Command="{Binding ToggleBriefCommand}" ToolTip="آخر فواتير العميل ورصيده"/>
+            <Popup PlacementTarget="{Binding ElementName=BriefButton}" Placement="Bottom" StaysOpen="False" IsOpen="{Binding IsBriefOpen, Mode=TwoWay}" Opened="BriefPopup_Opened">
+              <Border Style="{StaticResource CardPanel}" MinWidth="380">
+                <StackPanel>
+                  <TextBlock FontWeight="Bold" Foreground="{DynamicResource Ink}" Text="{Binding BalanceText}" Visibility="{Binding HasBalance, Converter={StaticResource BoolVis}}" Margin="0,0,0,6"/>
+                  <ListBox x:Name="BriefList" ItemsSource="{Binding CustomerBriefItems}" SelectedIndex="{Binding BriefHighlight, Mode=TwoWay}"
+                           MaxHeight="220" BorderThickness="0" Background="Transparent"
+                           PreviewKeyDown="BriefList_PreviewKeyDown" PreviewMouseLeftButtonUp="BriefList_Click">
+                    <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Text}" Foreground="{DynamicResource Ink}" Padding="6,3"/></DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Text="↑↓ للتنقل · Enter يفتح الفاتورة" FontSize="11" Foreground="{DynamicResource Mut}" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+            </Popup>
+            <Border Margin="0,0,10,4" BorderBrush="{DynamicResource Success}">
+              <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Chip}"><Setter Property="Visibility" Value="Collapsed"/>
+                  <Style.Triggers><DataTrigger Binding="{Binding HasPostedNumber}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style>
+              </Border.Style>
+              <TextBlock FontWeight="Bold" Foreground="{DynamicResource Success}"><Run Text="رقم الفاتورة: "/><Run Text="{Binding PostedNumber, Mode=OneWay}"/></TextBlock>
+            </Border>
+          </WrapPanel>
+          <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="10,0,0,4">
+            <TextBlock Text="التاريخ:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+            <ctl:DateField Text="{Binding DateText}" Width="130" IsEnabled="{Binding LinesEditable}"/>
+            <TextBlock Text="الساعة:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+            <ctl:TimeField Text="{Binding TimeText}" IsEnabled="{Binding LinesEditable}"/>
+          </WrapPanel>
+        </Grid>
+
+        <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasCreditOffer, Converter={StaticResource BoolVis}}">
+          <TextBlock Text="{Binding CreditOfferText}" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold" Foreground="{DynamicResource Ink}"/>
+          <Button Style="{StaticResource Btn}" Content="خصم من رصيد دائن" Command="{Binding AskApplyCreditCommand}"/>
+          <WrapPanel Margin="10,0,0,0" Visibility="{Binding IsConfirmingCredit, Converter={StaticResource BoolVis}}">
+            <TextBlock Text="{Binding CreditConfirmText}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Warning}" FontWeight="Bold"/>
+            <Button Style="{StaticResource BtnPrimary}" Content="أيوه، اخصم" Command="{Binding ConfirmApplyCreditCommand}"/>
+            <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="لا" Command="{Binding CancelApplyCreditCommand}"/>
+          </WrapPanel>
+        </WrapPanel>
+        <Border Style="{StaticResource CardPanel}" Margin="0,8,0,0" Visibility="{Binding IsInstallmentOpen, Converter={StaticResource BoolVis}}">
+          <StackPanel>
+            <WrapPanel>
+              <TextBlock Text="عدد الأقساط:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+              <TextBox Width="50" Text="{Binding InstallmentCountText, UpdateSourceTrigger=PropertyChanged}"><TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding PreviewInstallmentsCommand}"/></TextBox.InputBindings></TextBox>
+              <TextBlock Text="أول قسط (يوم/شهر/سنة):" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+              <ctl:DateField Text="{Binding FirstDueText}" Width="130"/>
+              <TextBlock Text="كل كام شهر:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+              <TextBox Width="40" Text="{Binding StepMonthsText, UpdateSourceTrigger=PropertyChanged}"><TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding PreviewInstallmentsCommand}"/></TextBox.InputBindings></TextBox>
+              <Button Style="{StaticResource Btn}" Margin="14,0,0,0" Content="اعرض الأقساط" Command="{Binding PreviewInstallmentsCommand}"/>
+              <Button Style="{StaticResource BtnPrimary}" Margin="8,0,0,0" Content="اعتمد التقسيط" Command="{Binding AskInstallmentsCommand}"/>
+              <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="إغلاق" Command="{Binding CloseInstallmentsCommand}"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding InstallmentMessage}" Margin="0,6,0,0" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Ink}"/>
+            <ItemsControl ItemsSource="{Binding InstallmentPreview}" Margin="0,6,0,0"/>
+            <WrapPanel Margin="0,6,0,0" Visibility="{Binding IsConfirmingInstallments, Converter={StaticResource BoolVis}}">
+              <Button Style="{StaticResource BtnPrimary}" Content="أيوه، سجّل الأقساط" Command="{Binding ConfirmInstallmentsCommand}"/>
+              <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="لا" Command="{Binding CloseInstallmentsCommand}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource CardPanel}" Margin="0,8,0,0" Visibility="{Binding IsPickingCustomer, Converter={StaticResource BoolVis}}">
+          <StackPanel>
+            <WrapPanel>
+              <TextBlock Text="دوّر على العميل:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+              <TextBox x:Name="CustomerSearchBox" Style="{StaticResource Field}" Width="260" Text="{Binding CustomerSearch, UpdateSourceTrigger=PropertyChanged}"
+                       PreviewKeyDown="CustomerSearchBox_PreviewKeyDown"/>
+              <Button Style="{StaticResource Btn}" Margin="10,0,0,0" Content="عميل نقدي (من غير عميل)" Command="{Binding UseCashCustomerCommand}"/>
+              <Button Style="{StaticResource Btn}" Margin="6,0,0,0" Content="إغلاق" Command="{Binding ClosePickerCommand}"/>
+            </WrapPanel>
+            <Grid Margin="0,8,0,0" Visibility="{Binding CanQuickAddCustomer, Converter={StaticResource BoolVis}}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="160"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="مفيش عميل بالاسم ده. رقم التليفون (اختياري):" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ink}"/>
+              <TextBox Grid.Column="1" Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding NewCustomerPhone, UpdateSourceTrigger=PropertyChanged}"/>
+              <Button Grid.Column="2" Style="{StaticResource BtnPrimary}" Margin="10,0,0,0" Content="أضف العميل واختاره" Command="{Binding AddCustomerFromSearchCommand}"/>
+            </Grid>
+            <ListBox ItemsSource="{Binding CustomerResults}" MaxHeight="180" Margin="0,6,0,0">
+              <ListBox.ItemTemplate><DataTemplate>
+                <Button Style="{StaticResource Btn}" BorderThickness="0" HorizontalContentAlignment="Right" Padding="10,6"
+                        Command="{Binding DataContext.PickCustomerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                  <TextBlock><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding PhoneText, Mode=OneWay}"/></TextBlock>
+                </Button>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+        <!-- One search box: name / code / barcode / alt names. Results from memory on every keystroke (PO-32/34). -->
+        <Grid Margin="0,10,0,0">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Grid.Row="0" Text="دوّر على الصنف (اسم أو كود أو باركود) واضغط Enter" Margin="0,0,0,3" FontSize="12" Foreground="{DynamicResource Mut}"/>
+          <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" x:Name="SearchBox" Style="{StaticResource Field}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" FontSize="14"
+                     ToolTip="ابحث بالاسم أو الكود أو الباركود، واضغط Enter">
+              <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding SubmitSearchCommand}"/></TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1" Style="{StaticResource Btn}" Content="▾" Command="{Binding ListAllProductsCommand}" Margin="4,0,0,0" Padding="10,2" ToolTip="كل الأصناف"/>
+            <!-- C: the add row. The staged product, its quantity, price and line total live in the same row; Enter chains through them. -->
+            <TextBlock Grid.Column="2" Text="{Binding PendingProductText, Mode=OneWay}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="Bold" Foreground="{DynamicResource Ink}"
+                       Visibility="{Binding HasPendingAdd, Converter={StaticResource BoolVis}}"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="{Binding HasPendingAdd, Converter={StaticResource BoolVis}}">
+              <TextBlock Text="الكمية:" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource Mut}"/>
+              <TextBox x:Name="AddQtyBox" Style="{StaticResource Field}" Width="64" FlowDirection="LeftToRight" Text="{Binding AddQtyText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AddQtyBox_PreviewKeyDown"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="{Binding HasPendingAdd, Converter={StaticResource BoolVis}}">
+              <TextBlock Text="السعر:" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource Mut}"/>
+              <TextBox x:Name="AddPriceBox" Style="{StaticResource Field}" Width="80" FlowDirection="LeftToRight" Text="{Binding AddPriceText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="AddPriceBox_PreviewKeyDown"/>
+            </StackPanel>
+            <TextBlock Grid.Column="5" VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="Bold" Foreground="{DynamicResource PrimaryDark}"
+                       Visibility="{Binding HasPendingAdd, Converter={StaticResource BoolVis}}"><Run Text="الإجمالي: "/><Run Text="{Binding AddLineTotalText, Mode=OneWay}"/></TextBlock>
+            <Button Grid.Column="6" Style="{StaticResource BtnPrimary}" Content="أضف" Margin="10,0,0,0" Padding="12,2" Command="{Binding CommitPendingAddCommand}"
+                    Visibility="{Binding HasPendingAdd, Converter={StaticResource BoolVis}}" ToolTip="أو Enter من خانة السعر"/>
+            <TextBlock Grid.Column="7" Text="{Binding PickedBalanceText, Mode=OneWay}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="Bold" Foreground="{DynamicResource PrimaryDark}"/>
+          </Grid>
+          <Popup Grid.Row="1" IsOpen="{Binding SearchResults.Count, Mode=OneWay, Converter={StaticResource HasItems}}" PlacementTarget="{Binding ElementName=SearchBox}"
+                 Placement="Bottom" StaysOpen="True" AllowsTransparency="True" Width="{Binding ActualWidth, ElementName=SearchBox}">
+            <Border Style="{StaticResource CardPanel}" Padding="0" MaxHeight="320" FlowDirection="RightToLeft">
+              <ListBox ItemsSource="{Binding SearchResults}" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Btn}" BorderThickness="0" HorizontalContentAlignment="Right" Padding="10,6"
+                            Command="{Binding DataContext.PickResultCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                      <TextBlock><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding UnitName, Mode=OneWay}" Foreground="{DynamicResource Mut}"/></TextBlock>
+                    </Button>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Popup>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Lines. Quantity cell accepts 3, 3*100 and 2علبة (PO-15/40). Batch/expiry hidden for the spare-parts template (PO-44). -->
+    <Border Grid.Row="2" Style="{StaticResource CardPanel}" Padding="0" Margin="0,0,0,10" IsEnabled="{Binding HasNoDialog}">
+      <DataGrid x:Name="LinesGrid" Style="{StaticResource AlabedGrid}" BorderThickness="0" ItemsSource="{Binding Lines}" CanUserAddRows="False" CanUserDeleteRows="False" SelectionUnit="FullRow" ToolTip="اضغط على الكمية أو السعر لتعديلهم. Delete يشيل السطر المحدد." PreviewKeyDown="LinesGrid_PreviewKeyDown">
+        <DataGrid.InputBindings><KeyBinding Key="Delete" Command="{Binding RemoveLineCommand}" CommandParameter="{Binding SelectedItem, ElementName=LinesGrid}"/></DataGrid.InputBindings>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="م" Width="35" IsReadOnly="True" Binding="{Binding Index, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الكود" Width="70" IsReadOnly="True" Binding="{Binding Code, Mode=OneWay}"/>
+          <DataGridTextColumn Header="اسم الصنف" Width="*" IsReadOnly="True" Binding="{Binding Name, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الوحدة" Width="70" IsReadOnly="True" Binding="{Binding UnitName, Mode=OneWay}"/>
+          <!-- 10.3: only items that track expiry show a batch; the oldest expiry with stock is already picked. -->
+          <DataGridTemplateColumn Header="التشغيلة" Width="*" MinWidth="120">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <ComboBox ItemsSource="{Binding Batches}" DisplayMemberPath="DisplayText" SelectedItem="{Binding SelectedBatch, Mode=TwoWay}"
+                        Visibility="{Binding TracksExpiry, Converter={StaticResource BoolVis}}" Margin="2,0"
+                        ToolTip="التشغيلة اللي الصنف هيتخصم منها. الأقدم صلاحية اللي فيها رصيد مختارة لك."/>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="المتاح في التشغيلة" Width="Auto" MinWidth="80" HeaderStyle="{StaticResource NumHeader}" IsReadOnly="True"
+                              Binding="{Binding AvailableText, Mode=OneWay}" ElementStyle="{StaticResource NumCell}"/>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="الكمية" Width="80" Binding="{Binding QuantityText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource NumCell}" EditingElementStyle="{StaticResource NumEdit}"/>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="السعر" Width="90" Binding="{Binding PriceText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource NumCell}" EditingElementStyle="{StaticResource NumEdit}"/>
+          <DataGridTemplateColumn Header="نوع السعر" Width="90">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <ComboBox ItemsSource="{Binding PriceChoices}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedPriceChoice, Mode=TwoWay}" ToolTip="اختار سعر الجملة أو القطاعي. تقدر تعدّل السعر بعدها."
+                        Visibility="{Binding HasPriceChoices, Converter={StaticResource BoolVis}}"/>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="خصم %" Width="70" Binding="{Binding DiscountText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource NumCell}" EditingElementStyle="{StaticResource NumEdit}"/>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="الإجمالي" Width="100" IsReadOnly="True" Binding="{Binding LineTotalText, Mode=OneWay}" ElementStyle="{StaticResource NumCell}"/>
+          <DataGridTemplateColumn Header="حذف" Width="60">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <Button Content="حذف" Padding="8,1" ToolTip="شيل الصنف ده من الفاتورة" Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+
+    <!-- Totals, cash received with SAL-20 buttons, status line, actions. Always visible (PO-28). -->
+    <Border Grid.Row="3" Style="{StaticResource CardPanel}" IsEnabled="{Binding HasNoDialog}">
+      <StackPanel>
+        <!-- posted-invoice edit mode: orange banner, refusal card -->
+        <Border Margin="0,0,0,8" Background="{DynamicResource WarningBg}" BorderBrush="{DynamicResource WarningBorder}" Visibility="{Binding HasEditBanner, Converter={StaticResource BoolVis}}">
+          <Border.Style><Style TargetType="Border" BasedOn="{StaticResource CardPanel}"/></Border.Style>
+          <TextBlock Text="{Binding EditBannerText}" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Warning}"/>
+        </Border>
+        <Border Margin="0,0,0,8" BorderBrush="{DynamicResource Danger}" Visibility="{Binding HasEditRefusal, Converter={StaticResource BoolVis}}">
+          <Border.Style><Style TargetType="Border" BasedOn="{StaticResource CardPanel}"/></Border.Style>
+          <TextBlock Text="{Binding EditRefusalText}" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Danger}"/>
+        </Border>
+        <Border Margin="0,0,0,8">
+          <Border.Style>
+            <Style TargetType="Border" BasedOn="{StaticResource CardPanel}">
+              <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Danger}"/></DataTrigger>
+                <DataTrigger Binding="{Binding StatusMessage}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontWeight="Bold" FontSize="14">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Border>
+        <Border Style="{StaticResource Chip}" HorizontalAlignment="Right" Margin="0,0,0,8" Visibility="{Binding IsDraft, Converter={StaticResource BoolVis}}"><TextBlock FontWeight="Bold" Foreground="{DynamicResource PrimaryDark}" Text="{Binding DraftBanner}"/></Border>
+        <WrapPanel Margin="0,0,0,8" Visibility="{Binding IsConfirmingRestore, Converter={StaticResource BoolVis}}">
+          <TextBlock Text="فيه شغل مش محفوظ من المرة اللي فاتت:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Warning}" FontWeight="Bold"/>
+          <Button Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Content="رجّعه" Command="{Binding RestoreAutosaveCommand}"/>
+          <Button Style="{StaticResource Btn}" Foreground="{DynamicResource Danger}" Content="تجاهله" Command="{Binding DiscardAutosaveCommand}"/>
+        </WrapPanel>
+        <StackPanel>
+          <!-- totals zone first (right side under RTL): subtotal, discount (hidden behind a button), net total -->
+          <Grid Width="360" HorizontalAlignment="Right">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="الإجمالي" Foreground="{DynamicResource Mut}"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SubtotalText}" Style="{StaticResource NumCell}" Foreground="{DynamicResource Ink}"/>
+            <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource Btn}" HorizontalAlignment="Right" Margin="0,4,0,4" Content="خصم" Command="{Binding ToggleDiscountCommand}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource NumCell}" Foreground="{DynamicResource Danger}" Text="{Binding DiscountAmountText}" Visibility="{Binding HasDiscount, Converter={StaticResource BoolVis}}"/>
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource CardPanel}" Margin="0,0,0,6" Visibility="{Binding IsDiscountOpen, Converter={StaticResource BoolVis}}">
+              <StackPanel>
+                <WrapPanel>
+                  <RadioButton GroupName="DiscMode" Content="نسبة %" Margin="0,0,12,0" IsChecked="{Binding IsPercentMode, Mode=OneWay}" Command="{Binding UseDiscountPercentCommand}"/>
+                  <RadioButton GroupName="DiscMode" Content="مبلغ ثابت" IsChecked="{Binding IsAmountMode, Mode=OneWay}" Command="{Binding UseDiscountAmountCommand}"/>
+                </WrapPanel>
+                <Grid Margin="0,6,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox Grid.Column="0" Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding InvoiceDiscountText, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsPercentMode, Converter={StaticResource BoolVis}}"/>
+                  <TextBox Grid.Column="0" Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding InvoiceDiscountAmountText, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsAmountMode, Converter={StaticResource BoolVis}}"/>
+                  <Button Grid.Column="1" Style="{StaticResource Btn}" Margin="8,0,0,0" Content="شيل الخصم" Command="{Binding ClearDiscountCommand}"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource Chip}" Padding="12,8" BorderBrush="{DynamicResource Primary}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="الصافي (ج)" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryDark}"/>
+                <TextBlock Grid.Column="1" Text="{Binding TotalText}" Style="{StaticResource NumCell}" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource PrimaryDark}"/>
+              </Grid>
+            </Border>
+          </Grid>
+          <!-- paid zone (after the totals block in reading order): paid amount, change, remaining from the NET total -->
+          <StackPanel Margin="0,10,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="140"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="المبلغ المدفوع (ج):" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ink}" FontWeight="Bold"/>
+              <TextBox Grid.Column="1" Style="{StaticResource Field}" FlowDirection="LeftToRight" FontSize="15" Text="{Binding ReceivedText, UpdateSourceTrigger=PropertyChanged}" ToolTip="اكتب المبلغ اللي العميل دفعه. اكتب 0 لو مفيش دفعة."/>
+              <WrapPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                <Border Style="{StaticResource Chip}" Margin="0,0,8,0"><TextBlock FontSize="12" Foreground="{DynamicResource Ink}"><Run Text="الباقي للعميل (ج): "/><Run Text="{Binding ChangeText, Mode=OneWay}"/></TextBlock></Border>
+                <Border Style="{StaticResource Chip}" Visibility="{Binding HasRemaining, Converter={StaticResource BoolVis}}"><TextBlock FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Danger}"><Run Text="المتبقي (ج): "/><Run Text="{Binding RemainingText, Mode=OneWay}"/></TextBlock></Border>
+              </WrapPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ShowMethodPicker, Converter={StaticResource BoolVis}}">
+              <TextBlock Text="دفع في خزينة:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ink}" FontWeight="Bold"/>
+              <ComboBox Width="200" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding SelectedMethod}" DisplayMemberPath="Name" ToolTip="الخزينة اللي الفلوس دخلت فيها. النقدي بيتختار لوحده."/>
+            </StackPanel>
+            <WrapPanel Margin="0,8,0,0" Visibility="{Binding IsConfirmingWalkInShortfall, Converter={StaticResource BoolVis}}">
+              <Button Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Content="اعتبره دفع كله ورحّل" Command="{Binding PayFullAndPostCommand}"/>
+              <Button Style="{StaticResource Btn}" Content="رجوع" Command="{Binding CancelWalkInShortfallCommand}"/>
+            </WrapPanel>
+          </StackPanel>
+        </StackPanel>
+        <!-- سجل التعديلات: shown only once the invoice has been edited -->
+        <Expander Header="{Binding Revisions.Header}" IsExpanded="{Binding Revisions.IsExpanded, Mode=TwoWay}" Margin="0,8,0,0" Visibility="{Binding Revisions.HasRevisions, Converter={StaticResource BoolVis}}" Foreground="{DynamicResource Ink}">
+          <Grid Margin="0,6,0,0" MaxHeight="230">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.6*"/></Grid.ColumnDefinitions>
+            <ListBox Grid.Column="0" ItemsSource="{Binding Revisions.Items}" SelectedItem="{Binding Revisions.Selected, Mode=TwoWay}" Margin="0,0,0,0">
+              <ListBox.ItemTemplate><DataTemplate>
+                <StackPanel Margin="2,3">
+                  <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{DynamicResource Ink}"/>
+                  <TextBlock Text="{Binding WhenText}" FontSize="11" Foreground="{DynamicResource Mut}"/>
+                  <TextBlock Text="{Binding Reason}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Ink}"/>
+                </StackPanel>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0" Visibility="{Binding Revisions.HasDiff, Converter={StaticResource BoolVis}}">
+              <StackPanel DataContext="{Binding Revisions.Diff}">
+                <TextBlock Text="{Binding Summary}" FontWeight="Bold" Foreground="{DynamicResource Ink}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <ItemsControl ItemsSource="{Binding ChangedHeader}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <TextBlock TextWrapping="Wrap" Margin="0,1" Foreground="{DynamicResource Ink}"><Run Text="{Binding Label, Mode=OneWay}" FontWeight="Bold"/><Run Text=": "/><Run Text="{Binding OldText, Mode=OneWay}" Foreground="{DynamicResource Danger}"/><Run Text="  ←  "/><Run Text="{Binding NewText, Mode=OneWay}" Foreground="{DynamicResource Success}" FontWeight="Bold"/></TextBlock>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding ChangedLines}" Margin="0,6,0,0">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <TextBlock TextWrapping="Wrap" Margin="0,2" Foreground="{DynamicResource Ink}"><Run Text="{Binding KindLabel, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Warning}"/><Run Text="  "/><Run Text="{Binding Product, Mode=OneWay}" FontWeight="Bold"/><Run Text="  كمية "/><Run Text="{Binding OldQuantity, Mode=OneWay}" Foreground="{DynamicResource Danger}"/><Run Text=" ← "/><Run Text="{Binding NewQuantity, Mode=OneWay}" Foreground="{DynamicResource Success}"/><Run Text="  سعر "/><Run Text="{Binding OldPrice, Mode=OneWay}" Foreground="{DynamicResource Danger}"/><Run Text=" ← "/><Run Text="{Binding NewPrice, Mode=OneWay}" Foreground="{DynamicResource Success}"/><Run Text="  إجمالي "/><Run Text="{Binding OldTotal, Mode=OneWay}" Foreground="{DynamicResource Danger}"/><Run Text=" ← "/><Run Text="{Binding NewTotal, Mode=OneWay}" Foreground="{DynamicResource Success}"/></TextBlock>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Expander>
+        <!-- action bar: its own row, one DockPanel, nothing fixed-width -->
+        <DockPanel LastChildFill="False" Margin="0,10,0,0">
+          <WrapPanel DockPanel.Dock="Right">
+            <Button Margin="8,0,0,0" Content="احفظ التعديل" Command="{Binding SaveAndPostCommand}" Visibility="{Binding HasEditBanner, Converter={StaticResource BoolVis}}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource BtnPrimary}"/></Button.Style></Button>
+            <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="إلغاء التعديل" Command="{Binding CancelEditCommand}" Visibility="{Binding HasEditBanner, Converter={StaticResource BoolVis}}"/>
+            <Button Margin="8,0,0,0" Content="حفظ وترحيل F9" Command="{Binding SaveAndPostCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource BtnPrimary}"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsEditingPosted}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+            <Button Margin="8,0,0,0" Content="حفظ مسودة" Command="{Binding SaveDraftCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Btn}"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsEditingPosted}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+            <Button Margin="8,0,0,0" Command="{Binding ToggleDraftListCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Btn}"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsEditingPosted}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="المسودات" VerticalAlignment="Center"/>
+                <Border Background="{DynamicResource Primary}" CornerRadius="9" MinWidth="18" Margin="6,0,0,0" Padding="5,0">
+                  <TextBlock Text="{Binding DraftCountText}" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" FlowDirection="LeftToRight"/>
+                </Border>
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <WrapPanel DockPanel.Dock="Left">
+            <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Content="تقسيط" Command="{Binding OpenInstallmentsCommand}" Visibility="{Binding HasInstallmentOffer, Converter={StaticResource BoolVis}}"/>
+            <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Content="عدّل الفاتورة" Command="{Binding BeginEditCommand}" IsEnabled="{Binding EditAllowed}" Foreground="{DynamicResource Warning}" ToolTip="{Binding EditDisabledReason}" Visibility="{Binding CanShowEditButton, Converter={StaticResource BoolVis}}"/>
+            <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Mut}" Text="{Binding EditDisabledReason}" TextWrapping="Wrap" MaxWidth="300" Visibility="{Binding HasEditDisabledReason, Converter={StaticResource BoolVis}}"/>
+            <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Content="مرتجع من الفاتورة" Command="{Binding OpenReturnCommand}"/>
+            <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Content="سجل الفواتير" Command="{Binding GoToHistoryCommand}"/>
+          </WrapPanel>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="10" Background="#66000000" Visibility="{Binding IsDraftListOpen, Converter={StaticResource BoolVis}}">
+      <Border Style="{StaticResource CardPanel}" Width="640" MaxHeight="440" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Grid.Row="0" Text="المسودات المحفوظة" FontSize="17" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}" Margin="0,0,0,8"/>
+          <ListBox Grid.Row="1" ItemsSource="{Binding Drafts}" SelectedItem="{Binding SelectedDraft}" DisplayMemberPath="Text" MinHeight="120">
+            <ListBox.InputBindings><KeyBinding Key="Return" Command="{Binding OpenDraftCommand}" CommandParameter="{Binding SelectedDraft}"/></ListBox.InputBindings>
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                <Setter Property="Padding" Value="8,6"/>
+                <EventSetter Event="MouseDoubleClick" Handler="OnDraftDoubleClick"/>
+                <Style.Triggers><DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter Property="FontWeight" Value="Bold"/></DataTrigger></Style.Triggers>
+              </Style>
+            </ListBox.ItemContainerStyle>
+          </ListBox>
+          <TextBlock Grid.Row="2" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Danger}" Text="هتمسح المسودة المحددة نهائي. تكمّل؟" Visibility="{Binding IsConfirmingDeleteDraft, Converter={StaticResource BoolVis}}"/>
+          <WrapPanel Grid.Row="2" VerticalAlignment="Bottom" Margin="0,8,0,0" Visibility="{Binding IsConfirmingOpenDraft, Converter={StaticResource BoolVis}}">
+            <TextBlock Text="في فاتورة شغالة لسه متحفظتش:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Warning}" FontWeight="Bold"/>
+            <Button Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Content="احفظها وافتح المسودة" Command="{Binding SaveThenOpenDraftCommand}"/>
+            <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Content="تجاهلها وافتح" Command="{Binding DiscardThenOpenDraftCommand}"/>
+            <Button Style="{StaticResource Btn}" Content="رجوع" Command="{Binding CancelOpenDraftCommand}"/>
+          </WrapPanel>
+          <WrapPanel Grid.Row="3" Margin="0,10,0,0">
+            <Button Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Content="افتح المسودة" Command="{Binding OpenDraftCommand}" CommandParameter="{Binding SelectedDraft}"/>
+            <Button Margin="0,0,8,0" Content="مسح المسودة" Command="{Binding AskDeleteDraftCommand}" Visibility="{Binding IsNotConfirmingDeleteDraft, Converter={StaticResource BoolVis}}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Btn}"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></Style></Button.Style></Button>
+            <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Foreground="{DynamicResource Danger}" Content="أيوه امسح" Command="{Binding ConfirmDeleteDraftCommand}" Visibility="{Binding IsConfirmingDeleteDraft, Converter={StaticResource BoolVis}}"/>
+            <Button Style="{StaticResource Btn}" Content="إغلاق" Command="{Binding ToggleDraftListCommand}" IsCancel="True"/>
+          </WrapPanel>
+        </Grid>
+      </Border>
+    </Grid>
+    <!-- Dialog overlays: centered over the invoice area, never over the button bar (row 3). Esc cancels. -->
+    <Grid Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="10" Background="#66000000" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" Visibility="{Binding QuickAdd, Converter={StaticResource NotNullVis}}">
+      <Border Style="{StaticResource CardPanel}" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center" DataContext="{Binding QuickAdd}">
+        <StackPanel>
+          <TextBlock Text="إضافة صنف سريعة" FontSize="17" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+          <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Mut}" Text="اكتب الاسم والسعر بس. باقي البيانات تكمّلها بعدين."/>
+          <TextBlock Text="الاسم" Foreground="{DynamicResource Ink}"/>
+          <TextBox x:Name="QuickName" Style="{StaticResource Field}" Margin="0,2,0,8" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="سعر البيع (ج)" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Margin="0,2,0,8" FlowDirection="LeftToRight" Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Foreground="{DynamicResource Ink}" Visibility="{Binding HasBarcode, Converter={StaticResource BoolVis}}"><Run Text="الباركود: "/><Run Text="{Binding Barcode, Mode=OneWay}"/></TextBlock>
+          <TextBlock Text="{Binding Message}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Style="{StaticResource BtnPrimary}" Content="حفظ وإضافة للفاتورة" IsDefault="True" Command="{Binding SaveCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Btn}" Content="إلغاء" Command="{Binding CancelCommand}" IsCancel="True"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <Grid Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="10" Background="#66000000" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" Visibility="{Binding VoidDialog, Converter={StaticResource NotNullVis}}">
+      <Border Style="{StaticResource CardPanel}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" DataContext="{Binding VoidDialog}">
+        <StackPanel>
+          <TextBlock FontSize="17" FontWeight="ExtraBold" Foreground="{DynamicResource Danger}"><Run Text="إلغاء فاتورة رقم "/><Run Text="{Binding InvoiceNumber, Mode=OneWay}"/></TextBlock>
+          <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Text="الفاتورة الأصلية هتفضل ظاهرة، والحركات هتتعكس. لازم تكتب سبب الإلغاء."/>
+          <TextBlock Margin="0,0,0,10" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Warning}" Text="{Binding PaymentsNote}" Visibility="{Binding ShowPaymentsNote, Converter={StaticResource BoolVis}}"/>
+          <TextBox x:Name="VoidReason" Style="{StaticResource Field}" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="{Binding Message}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Style="{StaticResource Btn}" Foreground="{DynamicResource Danger}" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Btn}" Content="رجوع" Command="{Binding CancelCommand}" IsCancel="True"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <!-- posted edit: mandatory reason + what changes, then confirm -->
+    <Grid Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="10" Background="#66000000" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" Visibility="{Binding IsEditReasonOpen, Converter={StaticResource BoolVis}}">
+      <Border Style="{StaticResource CardPanel}" Width="500" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel>
+          <TextBlock FontSize="17" FontWeight="ExtraBold" Foreground="{DynamicResource Warning}"><Run Text="حفظ تعديل فاتورة رقم "/><Run Text="{Binding PostedNumber, Mode=OneWay}"/></TextBlock>
+          <TextBlock Margin="0,6,0,6" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Text="{Binding EditDiffSummary}"/>
+          <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Text="النسخة الأصلية بتفضل في سجل التعديلات. لازم تكتب سبب التعديل."/>
+          <TextBox x:Name="EditReasonBox" Style="{StaticResource Field}" MinHeight="70" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding EditReason, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="{Binding EditRefusalText}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="Bold"/>
+          <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Style="{StaticResource BtnPrimary}" Content="احفظ التعديل" Command="{Binding ConfirmEditCommand}" IsEnabled="{Binding CanConfirmEdit}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Btn}" Content="رجوع" Command="{Binding CloseEditReasonCommand}" IsCancel="True"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

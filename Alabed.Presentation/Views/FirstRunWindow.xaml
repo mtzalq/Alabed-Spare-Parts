@@ -1,0 +1,38 @@
+<!-- First run (SYS-13): shop details, paper, printer test, backup folder. -->
+<Window x:Class="Alabed.Views.FirstRunWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Alabed.Presentation.Core.Setup;assembly=Alabed.Presentation.Core"
+        Title="العابد لقطع الغيار - أول تشغيل" Width="560" SizeToContent="Height" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" FontFamily="{DynamicResource FontBody}" Background="{DynamicResource Card}">
+  <Window.Resources><BooleanToVisibilityConverter x:Key="BoolVisFR"/></Window.Resources>
+  <StackPanel Margin="28">
+    <TextBlock Text="أهلا في العابد لقطع الغيار" FontSize="24" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+    <TextBlock Text="دقيقتين ونطبع أول فاتورة. املا بيانات المحل ودوس ابدأ الشغل. خد بالك: إضافة صنف لوحده مش بتنزّل رصيد، لازم تشتريه أو تعمل جرد افتتاحي قبل ما تبيعه." Margin="0,4,0,16" TextWrapping="Wrap" Foreground="{DynamicResource Ink}"/>
+    <TextBlock Text="اسم المحل *" Foreground="{DynamicResource Ink}"/>
+    <TextBox Style="{StaticResource Field}" Margin="0,4,0,10" Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}"/>
+    <TextBlock Text="العنوان" Foreground="{DynamicResource Ink}"/>
+    <TextBox Style="{StaticResource Field}" Margin="0,4,0,10" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"/>
+    <TextBlock Text="التليفون" Foreground="{DynamicResource Ink}"/>
+    <TextBox Style="{StaticResource Field}" Margin="0,4,0,10" FlowDirection="LeftToRight" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"/>
+    <TextBlock Text="مقاس الورق" Foreground="{DynamicResource Ink}"/>
+    <ComboBox Margin="0,4,0,10" Width="160" HorizontalAlignment="Right" ItemsSource="{x:Static vm:FirstRunViewModel.PaperOptions}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding PaperKey}"/>
+    <TextBlock Text="{Binding PrinterText}" TextWrapping="Wrap" Foreground="{DynamicResource Ink}"/>
+    <Button Style="{StaticResource Btn}" Margin="0,6,0,10" HorizontalAlignment="Right" Content="اطبع صفحة تجربة" Command="{Binding TestPrintCommand}"/>
+    <TextBlock Text="فولدر النسخ الاحتياطي (اختياري، سيبه فاضي لو مش عارف)" Foreground="{DynamicResource Ink}"/>
+    <DockPanel Margin="0,4,0,10" LastChildFill="True">
+      <Button DockPanel.Dock="Left" Style="{StaticResource Btn}" Margin="8,0,0,0" Content="اختار..." Click="OnBrowse"/>
+      <TextBox Style="{StaticResource Field}" FlowDirection="LeftToRight" Text="{Binding BackupFolder, UpdateSourceTrigger=PropertyChanged}"/>
+    </DockPanel>
+    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,10">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+          <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+      </TextBlock.Style>
+    </TextBlock>
+    <DockPanel LastChildFill="False">
+      <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" Content="ابدأ الشغل" IsDefault="True" Command="{Binding FinishCommand}"/>
+      <Button DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="بعدين" Command="{Binding SkipCommand}"/>
+    </DockPanel>
+  </StackPanel>
+</Window>

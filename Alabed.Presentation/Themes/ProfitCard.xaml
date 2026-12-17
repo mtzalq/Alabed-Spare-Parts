@@ -1,0 +1,94 @@
+<!--
+  Net profit card palette (owner's approved "2-modern" look, Dec 9: white/grey surface, #0B6E5F primary,
+  Cairo, English digits, rounded borders). Kept in one file so the card looks the same in every app skin
+  and one edit changes it everywhere. The rest of the screen keeps using the app tokens.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <SolidColorBrush x:Key="ProfitSurface" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ProfitInk" Color="#0F1B1A"/>
+  <SolidColorBrush x:Key="ProfitMut" Color="#5E6E6B"/>
+  <SolidColorBrush x:Key="ProfitFaint" Color="#8B9A97"/>
+  <SolidColorBrush x:Key="ProfitLine" Color="#E4EAE8"/>
+  <SolidColorBrush x:Key="ProfitPrimary" Color="#0B6E5F"/>
+  <SolidColorBrush x:Key="ProfitPrimaryDark" Color="#08564A"/>
+  <SolidColorBrush x:Key="ProfitSoft" Color="#E7F2EF"/>
+  <SolidColorBrush x:Key="ProfitChipBg" Color="#F4F7F6"/>
+  <SolidColorBrush x:Key="ProfitBarIdle" Color="#DCE5E2"/>
+  <SolidColorBrush x:Key="ProfitDanger" Color="#B3261E"/>
+  <SolidColorBrush x:Key="ProfitDangerSoft" Color="#FBE9E7"/>
+  <SolidColorBrush x:Key="ProfitWarn" Color="#8A5A00"/>
+  <SolidColorBrush x:Key="ProfitWarnBg" Color="#FFF6E5"/>
+  <SolidColorBrush x:Key="ProfitWarnBorder" Color="#F0D9A8"/>
+
+  <DropShadowEffect x:Key="ProfitShadow" Color="#0B3F37" BlurRadius="28" ShadowDepth="3" Direction="270" Opacity="0.12"/>
+
+  <!-- Rounded pill button used for the four period shortcuts (owner: likes rounded borders). -->
+  <Style x:Key="ProfitChip" TargetType="Button">
+    <Setter Property="FontFamily" Value="pack://application:,,,/Assets/Fonts/#Cairo"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource ProfitMut}"/>
+    <Setter Property="Background" Value="{StaticResource ProfitSurface}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource ProfitLine}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="15" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Rounded toggle that opens the full card under the thin strip on the home screen. -->
+  <Style x:Key="ProfitToggle" TargetType="ToggleButton">
+    <Setter Property="FontFamily" Value="pack://application:,,,/Assets/Fonts/#Cairo"/>
+    <Setter Property="FontSize" Value="11.5"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource ProfitMut}"/>
+    <Setter Property="Background" Value="{StaticResource ProfitChipBg}"/>
+    <Setter Property="Padding" Value="12,5"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border Background="{TemplateBinding Background}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- One of the three figures under the net profit. -->
+  <Style x:Key="ProfitFigureChip" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource ProfitChipBg}"/>
+    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="Padding" Value="14,10"/>
+  </Style>
+
+  <Style x:Key="ProfitDatePicker" TargetType="DatePicker">
+    <Setter Property="FontFamily" Value="pack://application:,,,/Assets/Fonts/#Cairo"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="Language" Value="en-GB"/>
+    <Setter Property="SelectedDateFormat" Value="Short"/>
+    <Setter Property="BorderBrush" Value="{StaticResource ProfitLine}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Background" Value="{StaticResource ProfitSurface}"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Width" Value="118"/>
+  </Style>
+</ResourceDictionary>

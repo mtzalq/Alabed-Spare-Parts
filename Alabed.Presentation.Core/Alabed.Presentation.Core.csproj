@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup><PackageReference Include="CommunityToolkit.Mvvm" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Alabed.Application\Alabed.Application.csproj" />
+    <ProjectReference Include="..\Alabed.Domain\Alabed.Domain.csproj" />
+    <ProjectReference Include="..\Alabed.Printing\Alabed.Printing.csproj" />
+    <ProjectReference Include="..\Alabed.Grid.Core\Alabed.Grid.Core.csproj" />
+    <ProjectReference Include="..\Alabed.Grid.Presentation\Alabed.Grid.Presentation.csproj" />
+  </ItemGroup>
+</Project>

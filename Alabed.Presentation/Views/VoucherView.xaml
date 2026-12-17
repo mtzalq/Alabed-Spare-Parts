@@ -1,0 +1,70 @@
+<!-- Receipt (F4) and payment (F5) vouchers: party, amount, method, date; list; void with a reason. -->
+<UserControl x:Class="Alabed.Views.VoucherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Alabed.Controls"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource CardPanel}" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Text="{Binding ScreenTitle}" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+        <WrapPanel Margin="0,10,0,0">
+          <TextBlock Text="{Binding PartyLabel}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="110" ToolTip="اكتب جزء من الاسم أو التليفون" Text="{Binding PartyQuery, UpdateSourceTrigger=PropertyChanged}"/>
+          <ComboBox Width="190" Margin="6,0,0,0" ItemsSource="{Binding Parties}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedParty}"/>
+          <TextBlock Text="المبلغ (ج):" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="110" FlowDirection="LeftToRight" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding RecordCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <TextBlock Text="الخزينة:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="130" ItemsSource="{Binding PaymentMethods}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedPaymentMethod}"/>
+          <TextBlock Text="التاريخ:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ctl:DateField Text="{Binding DateText}" Width="130"/>
+          <TextBlock Text="الساعة:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ctl:TimeField Text="{Binding TimeText}"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+          <TextBlock Text="ملاحظات:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="320" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding RecordCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <Button Style="{StaticResource BtnPrimary}" Margin="14,0,0,0" Content="{Binding RecordButton}" Command="{Binding RecordCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0" Margin="0,0,0,10">
+      <DataGrid Style="{StaticResource AlabedGrid}" BorderThickness="0" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsReadOnly="True" CanUserAddRows="False" SelectionUnit="FullRow">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="رقم" Width="70" Binding="{Binding NumberText, Mode=OneWay}"/>
+          <DataGridTextColumn Header="التاريخ" Width="100" Binding="{Binding DateText, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الطرف" Width="170" Binding="{Binding PartyName, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الفاتورة" Width="120" Binding="{Binding SourceText, Mode=OneWay}"/>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="المبلغ" Width="110" Binding="{Binding AmountText, Mode=OneWay}" ElementStyle="{StaticResource NumCell}"/>
+          <DataGridTextColumn Header="الخزينة" Width="110" Binding="{Binding Method, Mode=OneWay}"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="Margin" Value="12,0,12,0"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="غير مربوط بفاتورة" Width="*" Binding="{Binding UnallocatedText, Mode=OneWay}" ElementStyle="{StaticResource NumCellPadded}"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+    <Border Grid.Row="2" Style="{StaticResource CardPanel}">
+      <StackPanel>
+        <TextBlock Text="{Binding Message}" Margin="0,0,0,8" TextWrapping="Wrap" FontWeight="Bold">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <WrapPanel>
+          <Border Style="{StaticResource Chip}"><TextBlock FontWeight="ExtraBold" Foreground="{DynamicResource PrimaryDark}"><Run Text="إجمالي المعروض (ج): "/><Run Text="{Binding TotalText, Mode=OneWay}"/></TextBlock></Border>
+          <CheckBox Margin="14,0,0,0" VerticalAlignment="Center" IsChecked="{Binding ShowAllMonths}" Content="كل الشهور"/>
+          <TextBlock Text="سبب الإلغاء:" VerticalAlignment="Center" Margin="24,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="220" Text="{Binding VoidReason, UpdateSourceTrigger=PropertyChanged}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Foreground="{DynamicResource Danger}" Content="إلغاء السند المحدد" Command="{Binding VoidCommand}"/>
+          <Button Style="{StaticResource BtnPrimary}" Margin="8,0,0,0" Content="طباعة السند المحدد" Command="{Binding PrintCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

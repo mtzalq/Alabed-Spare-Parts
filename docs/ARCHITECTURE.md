@@ -25,22 +25,22 @@ Printing: نماذج QuestPDF من بيانات مجهزة مسبقًا
 
 | المشروع | الإطار | المسؤولية |
 |---|---|---|
-| `Rewaq.Domain` | `net10.0` | `Money` و`Quantity` والكيانات و`StockLedger` و`InvoicePricing` والبحث العربي |
-| `Rewaq.Application` | `net10.0` | خدمات البيع والشراء والمرتجعات والدفع والتقارير والمخزون، والـ ports والـ DTOs |
-| `Rewaq.Infrastructure` | `net10.0` | `RewaqDbContext` والـ configurations والـ repositories وترقيات schema والتريجرز والبذر |
-| `Rewaq.Composition` | `net10.0` | `AppHost` وجذر DI والـ gateways والنسخ الاحتياطي والتدريب والحفظ التلقائي |
-| `Rewaq.Presentation.Core` | `net10.0` | ViewModels والتنقل واختصارات الكيبورد ومنطق الشاشات من دون WPF |
-| `Rewaq.Presentation` | `net10.0-windows` | WinExe وXAML والثيمات وWindows printing والملفات المنتقاة |
-| `Rewaq.Printing` | `net10.0` | فواتير وسندات وتحويلات وجداول QuestPDF والتفقيط ومعالجة bidi |
-| `Rewaq.Grid.Core` | `net10.0` | استعلام وتخطيط وحسابات الجداول ومقاسات الطباعة |
-| `Rewaq.Grid.Presentation` | `net10.0` | إدخال سريع وتنقل داخل جداول الفواتير |
+| `Alabed.Domain` | `net10.0` | `Money` و`Quantity` والكيانات و`StockLedger` و`InvoicePricing` والبحث العربي |
+| `Alabed.Application` | `net10.0` | خدمات البيع والشراء والمرتجعات والدفع والتقارير والمخزون، والـ ports والـ DTOs |
+| `Alabed.Infrastructure` | `net10.0` | `AlabedDbContext` والـ configurations والـ repositories وترقيات schema والتريجرز والبذر |
+| `Alabed.Composition` | `net10.0` | `AppHost` وجذر DI والـ gateways والنسخ الاحتياطي والتدريب والحفظ التلقائي |
+| `Alabed.Presentation.Core` | `net10.0` | ViewModels والتنقل واختصارات الكيبورد ومنطق الشاشات من دون WPF |
+| `Alabed.Presentation` | `net10.0-windows` | WinExe وXAML والثيمات وWindows printing والملفات المنتقاة |
+| `Alabed.Printing` | `net10.0` | فواتير وسندات وتحويلات وجداول QuestPDF والتفقيط ومعالجة bidi |
+| `Alabed.Grid.Core` | `net10.0` | استعلام وتخطيط وحسابات الجداول ومقاسات الطباعة |
+| `Alabed.Grid.Presentation` | `net10.0` | إدخال سريع وتنقل داخل جداول الفواتير |
 | `tests/*` | `net10.0` | Domain وInfrastructure وPresentation.Core وPrinting، ومشروع Application فارغ حاليًا |
 
 إصدارات الحزم مركزية في `Directory.Packages.props`، والإعدادات المشتركة في `Directory.Build.props`.
 
 ## بدء التشغيل
 
-1. `Rewaq.Presentation/App.xaml.cs` يمنع تشغيل نسختين بـ mutex.
+1. `Alabed.Presentation/App.xaml.cs` يمنع تشغيل نسختين بـ mutex.
 2. يختار قاعدة المحل أو التدريب حسب `--training`.
 3. يبني `AppHost` مع `ValidateScopes` و`ValidateOnBuild`.
 4. `InitializeDatabaseAsync` يفحص القاعدة، ينشئها عند الحاجة، يفعّل WAL، يطبق تريجرز المستندات المرحّلة، ثم يرقّي schema.
@@ -61,7 +61,7 @@ Printing: نماذج QuestPDF من بيانات مجهزة مسبقًا
 
 ## الأنماط المهمة
 
-- **Ports and adapters:** الخدمات تعتمد على واجهات في `Rewaq.Application/Abstractions/Ports.cs`.
+- **Ports and adapters:** الخدمات تعتمد على واجهات في `Alabed.Application/Abstractions/Ports.cs`.
 - **Gateway لكل شاشة:** يمنع تسريب كيانات Domain إلى الواجهة؛ الواجهة تتعامل غالبًا بـ decimal جنيه ونصوص مجهزة.
 - **Unit of Work:** الحفظ في نهاية العملية، خصوصًا الترحيل والإلغاء والتعديل.
 - **Ledger replay:** رصيد وتكلفة المخزون يُحسبان من الحركات، لا من عمود رصيد مخزن.
@@ -75,7 +75,7 @@ Printing: نماذج QuestPDF من بيانات مجهزة مسبقًا
 
 ```text
 ViewModel/Gateway يجهز نموذجًا نصيًا
-→ Rewaq.Printing يبني QuestPDF
+→ Alabed.Printing يبني QuestPDF
 → صفحات PNG
 → WPF FixedDocument
 → معاينة أو PrintDialog أو الطابعة الافتراضية
@@ -96,4 +96,4 @@ ViewModel/Gateway يجهز نموذجًا نصيًا
 - بعض الملفات كبيرة جدًا، خصوصًا `ReportsService` وViewModels الفواتير و`SchemaUpgrades` و`Repositories`.
 - لا توجد EF Migrations؛ الترقية سلم يدوي idempotent.
 - لا يوجد logging إنتاجي منظم أو CI داخل النسخة.
-- مشروع `Rewaq.Application.Tests` فارغ؛ تغطية الخدمات تأتي أساسًا من Infrastructure tests على SQLite حقيقي.
+- مشروع `Alabed.Application.Tests` فارغ؛ تغطية الخدمات تأتي أساسًا من Infrastructure tests على SQLite حقيقي.

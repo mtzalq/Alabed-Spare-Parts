@@ -1,0 +1,126 @@
+<!-- Main window: topbar + content + floating CENTERED bottom nav (PO-13 amended, owner 23653482). RTL, Cairo, cream base. -->
+<Window MinWidth="1000" MinHeight="640" x:Class="Alabed.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Alabed.Views"
+        xmlns:local="clr-namespace:Alabed"
+        Title="العابد لقطع الغيار — الشاشة الرئيسية" Width="1440" Height="810" WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft" FontFamily="{DynamicResource FontBody}" Background="{DynamicResource Bg}">
+  <Window.Resources>
+    <DataTemplate x:Key="TplPlaceholder">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource Ink}" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding Message}" Foreground="{DynamicResource Mut}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="TplDashboard"><views:DashboardView/></DataTemplate>
+    <DataTemplate x:Key="TplSales"><views:SalesInvoiceView/></DataTemplate>
+    <DataTemplate x:Key="TplSalesReturn"><views:SalesReturnView/></DataTemplate>
+    <DataTemplate x:Key="TplStockCount"><views:StockCountView/></DataTemplate>
+    <DataTemplate x:Key="TplParties"><views:PartiesView/></DataTemplate>
+    <DataTemplate x:Key="TplPurchase"><views:PurchaseInvoiceView/></DataTemplate>
+    <DataTemplate x:Key="TplHub"><views:HubView/></DataTemplate>
+    <DataTemplate x:Key="TplItemImport"><views:ItemImportView/></DataTemplate>
+    <DataTemplate x:Key="TplStockTransfer"><views:StockTransferView/></DataTemplate>
+    <DataTemplate x:Key="TplTreasuryTransfer"><views:TreasuryTransferView/></DataTemplate>
+    <DataTemplate x:Key="TplIncome"><views:IncomeView/></DataTemplate>
+    <DataTemplate x:Key="TplExpenses"><views:ExpensesView/></DataTemplate>
+    <DataTemplate x:Key="TplVoucher"><views:VoucherView/></DataTemplate>
+    <DataTemplate x:Key="TplInvoiceHistory"><views:InvoiceHistoryView/></DataTemplate>
+    <DataTemplate x:Key="TplCheques"><views:ChequesView/></DataTemplate>
+    <DataTemplate x:Key="TplReports"><views:ReportsView/></DataTemplate>
+    <DataTemplate x:Key="TplHelp"><views:HelpView/></DataTemplate>
+    <DataTemplate x:Key="TplProductCard"><views:ProductCardView/></DataTemplate>
+    <DataTemplate x:Key="TplRestore"><views:RestoreView/></DataTemplate>
+    <DataTemplate x:Key="TplSettings"><views:SettingsView/></DataTemplate>
+    <DataTemplate x:Key="TplPaymentMethods"><views:PaymentMethodsView/></DataTemplate>
+    <local:ScreenTemplateSelector x:Key="ScreenSelector" Placeholder="{StaticResource TplPlaceholder}"
+        Dashboard="{StaticResource TplDashboard}" SalesInvoice="{StaticResource TplSales}" Settings="{StaticResource TplSettings}" SalesReturn="{StaticResource TplSalesReturn}" Expenses="{StaticResource TplExpenses}" Cheques="{StaticResource TplCheques}" Reports="{StaticResource TplReports}" Help="{StaticResource TplHelp}" ProductCard="{StaticResource TplProductCard}" Restore="{StaticResource TplRestore}" StockCount="{StaticResource TplStockCount}" Income="{StaticResource TplIncome}" Purchase="{StaticResource TplPurchase}" Hub="{StaticResource TplHub}" StockTransfer="{StaticResource TplStockTransfer}" TreasuryTransfer="{StaticResource TplTreasuryTransfer}" ItemImport="{StaticResource TplItemImport}" Parties="{StaticResource TplParties}" Voucher="{StaticResource TplVoucher}" InvoiceHistory="{StaticResource TplInvoiceHistory}" PaymentMethods="{StaticResource TplPaymentMethods}"/>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Topbar -->
+    <Border Grid.Row="0" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="18,10">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <TextBlock Text="العابد لقطع الغيار" FontSize="19" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding Current.TitleAr, StringFormat='  {0}'}" FontSize="15" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Border DockPanel.Dock="Right" Margin="12,0,0,0" Padding="10,3" CornerRadius="9" BorderThickness="1"
+                Background="{DynamicResource WarningBg}" BorderBrush="{DynamicResource WarningBorder}" VerticalAlignment="Center">
+          <Border.Style>
+            <Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsTrainingMode}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style>
+          </Border.Style>
+          <TextBlock Text="بيانات تدريب" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Warning}"/>
+        </Border>
+        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Mut}" Text="{Binding ShopName}"/>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="1" Margin="20,8,20,0" Padding="10,6" Background="{DynamicResource WarningBg}">
+      <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowWarehouseNotice}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
+      <DockPanel><Button DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="تمام" Command="{Binding DismissWarehouseNoticeCommand}"/>
+        <Button DockPanel.Dock="Left" Style="{StaticResource Btn}" Content="إدارة المخازن" Command="{Binding ManageWarehousesCommand}" Margin="8,0"/>
+        <TextBlock Text="{Binding WarehouseUpgradeMessage}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Content has its own row; the nav bar is the row below it, so the two can never overlap (PO-28, owner complaint) -->
+    <ContentControl Grid.Row="2" Margin="20,14,20,8" IsTabStop="False" Content="{Binding CurrentScreen}" ContentTemplateSelector="{StaticResource ScreenSelector}"/>
+    <Border Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,2,0,0" Padding="12,6" CornerRadius="9" Panel.ZIndex="20"
+            Background="{DynamicResource WarningBg}" BorderBrush="{DynamicResource WarningBorder}" BorderThickness="1">
+      <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding HasLoadError}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
+      <TextBlock Text="{Binding LoadError}" FontWeight="Bold" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"/>
+    </Border>
+
+    <!-- Floating centered bottom nav. Keyboard-first: Alt+1..Alt+8 (PO-42/50, key table PO-12). -->
+    <Border Grid.Row="3" Style="{StaticResource BottomNav}" VerticalAlignment="Center" Margin="0,4,0,10">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <ItemsControl ItemsSource="{Binding Tabs}" IsTabStop="False">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button x:Name="tabBtn" Style="{StaticResource NavTab}" ToolTip="{Binding AltDigit, StringFormat=اختصار: Alt+{0}}" Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                <TextBlock FontSize="12.5" FontWeight="SemiBold"><Run Text="{Binding TitleAr, Mode=OneWay}"/></TextBlock>
+              </Button>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                  <Setter TargetName="tabBtn" Property="Background" Value="{DynamicResource NavActive}"/>
+                  <Setter TargetName="tabBtn" Property="Foreground" Value="#FFFFFF"/>
+                  <Setter TargetName="tabBtn" Property="FontWeight" Value="ExtraBold"/>
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button x:Name="MoreButton" Style="{StaticResource NavTab}" ToolTip="اختصار: Alt+8" Command="{Binding ToggleMoreCommand}">
+          <TextBlock FontSize="12.5" FontWeight="SemiBold" Text="المزيد"/>
+        </Button>
+        <Popup IsOpen="{Binding IsMoreOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=MoreButton}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
+          <Border Style="{StaticResource CardPanel}" Margin="0,0,0,10" FlowDirection="RightToLeft">
+            <ItemsControl ItemsSource="{Binding MoreItems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Style="{StaticResource Btn}" Content="{Binding TitleAr}" MinWidth="180" Margin="2"
+                          Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </Popup>
+      </StackPanel>
+    </Border>
+
+    <!-- Status line: bottom-left, in the nav row, outside the pill. Never in the content row (it landed on the tiles). -->
+    <TextBlock Grid.Row="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="20,0,0,6"
+               FontSize="11" Foreground="{DynamicResource Mut}" Text="{Binding StatusLine, Mode=OneWay}"/>
+  </Grid>
+</Window>

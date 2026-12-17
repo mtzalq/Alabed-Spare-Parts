@@ -1,0 +1,461 @@
+<!--
+  Home screen, owner direction 2 (Dec 10): a manager screen, no hero number.
+  Top: what needs him today, one row each with the amount and the screen it opens.
+  Under it a thin net-profit strip with the same period control and the same four states as the full
+  card, which stays one tap away behind «التفاصيل». Bottom: today's numbers in one line and today's
+  movements. Every number comes from the backend; nothing here is a sample value.
+-->
+<UserControl x:Class="Alabed.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:views="clr-namespace:Alabed.Views"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Themes/ProfitCard.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <BooleanToVisibilityConverter x:Key="BoolVisDash"/>
+      <views:ShareWidthConverter x:Key="ShareW" Track="230"/>
+
+      <!-- States shared by the strip and the full card: loading, empty, error, unknown cost, approximate dates. -->
+      <DataTemplate x:Key="ProfitNotes">
+        <StackPanel>
+          <TextBlock Text="بيتحسب..." FontSize="12" Foreground="{StaticResource ProfitFaint}" Margin="0,8,0,0"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BoolVisDash}}"/>
+          <TextBlock Text="مفيش مبيعات ولا مصروفات في الفترة دي. جرّب فترة تانية." FontSize="12.5"
+                     Foreground="{StaticResource ProfitMut}" Margin="0,8,0,0" TextWrapping="Wrap"
+                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolVisDash}}"/>
+          <Border Background="{StaticResource ProfitDangerSoft}" CornerRadius="12" Padding="12,9" Margin="0,8,0,0"
+                  Visibility="{Binding HasError, Converter={StaticResource BoolVisDash}}">
+            <DockPanel>
+              <Button DockPanel.Dock="Left" Style="{StaticResource ProfitChip}" Content="جرّب تاني" Padding="12,5"
+                      Command="{Binding RefreshCommand}" Margin="10,0,0,0"/>
+              <TextBlock Text="{Binding ErrorText}" FontSize="12" Foreground="{StaticResource ProfitDanger}"
+                         TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <Border Background="{StaticResource ProfitWarnBg}" BorderBrush="{StaticResource ProfitWarnBorder}" BorderThickness="1"
+                  CornerRadius="12" Padding="12,9" Margin="0,8,0,0"
+                  Visibility="{Binding HasUnknownCost, Converter={StaticResource BoolVisDash}}">
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Background="{StaticResource ProfitWarn}" CornerRadius="8" Padding="7,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                <TextBlock Text="غير محسوب" FontSize="10.5" FontWeight="Bold" Foreground="#FFFFFF"/>
+              </Border>
+              <TextBlock Text="{Binding UnknownCostText}" FontSize="12" Foreground="{StaticResource ProfitWarn}"
+                         TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+          </Border>
+          <TextBlock Text="{Binding PreviousNote}" FontSize="11.5" Foreground="{StaticResource ProfitFaint}" Margin="0,6,0,0"
+                     TextWrapping="Wrap" Visibility="{Binding HasPreviousNote, Converter={StaticResource BoolVisDash}}"/>
+          <TextBlock Text="{Binding WarningText}" FontSize="11" Foreground="{StaticResource ProfitWarn}" Margin="0,6,0,0"
+                     TextWrapping="Wrap" Visibility="{Binding HasWarning, Converter={StaticResource BoolVisDash}}"/>
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- The full card, kept from the approved design: the four figures behind the net profit. -->
+      <DataTemplate x:Key="ProfitCardA">
+        <Border Background="{StaticResource ProfitChipBg}" CornerRadius="16" Padding="18,14">
+          <StackPanel>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Text="الأرقام اللي ورا الصافي" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource ProfitMut}"/>
+              <TextBlock Text="{Binding PeriodLabel}" FontSize="11.5" Foreground="{StaticResource ProfitFaint}"
+                         HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            </DockPanel>
+            <UniformGrid Rows="1" Columns="3" Margin="0,12,0,0">
+              <Border Style="{StaticResource ProfitFigureChip}" Margin="0,0,6,0">
+                <StackPanel>
+                  <TextBlock Text="المبيعات" FontSize="11.5" Foreground="{StaticResource ProfitMut}"/>
+                  <TextBlock Text="{Binding SalesText}" FontSize="19" FontWeight="Bold" Foreground="{StaticResource ProfitInk}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                              Visibility="{Binding HasReturns, Converter={StaticResource BoolVisDash}}">
+                    <TextBlock Text="ناقص مرتجعات" FontSize="10.5" Foreground="{StaticResource ProfitFaint}"/>
+                    <TextBlock Text="{Binding ReturnsText}" FontSize="10.5" Foreground="{StaticResource ProfitFaint}"
+                               FlowDirection="LeftToRight" Margin="4,0,0,0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource ProfitFigureChip}" Margin="3,0">
+                <StackPanel>
+                  <TextBlock Text="تكلفة البضاعة المباعة" FontSize="11.5" Foreground="{StaticResource ProfitMut}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding CostText}" FontSize="19" FontWeight="Bold" Foreground="{StaticResource ProfitInk}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource ProfitFigureChip}" Margin="6,0,0,0">
+                <StackPanel>
+                  <TextBlock Text="المصروفات" FontSize="11.5" Foreground="{StaticResource ProfitMut}"/>
+                  <TextBlock Text="{Binding ExpensesText}" FontSize="19" FontWeight="Bold" Foreground="{StaticResource ProfitInk}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+          </StackPanel>
+        </Border>
+      </DataTemplate>
+
+      <!-- Statement form, kept for the «شاشة جوه التقارير» the owner asked about; not on the home screen now. -->
+      <DataTemplate x:Key="ProfitCardB">
+        <Border Background="{StaticResource ProfitSurface}" BorderBrush="{StaticResource ProfitLine}" BorderThickness="1"
+                CornerRadius="24" Effect="{StaticResource ProfitShadow}" Padding="0">
+          <StackPanel>
+            <StackPanel Margin="22,18,22,0">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="صافي الربح" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource ProfitMut}"/>
+                <TextBlock Text="{Binding PeriodLabel}" FontSize="11.5" Foreground="{StaticResource ProfitFaint}" HorizontalAlignment="Left"/>
+              </DockPanel>
+
+              <StackPanel Margin="0,14,0,0">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="المبيعات" FontSize="12" Foreground="{StaticResource ProfitMut}"/>
+                  <TextBlock Text="{Binding SalesText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ProfitInk}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <Border Height="6" CornerRadius="3" Background="{StaticResource ProfitChipBg}" Margin="0,5,0,0">
+                  <Border Background="{StaticResource ProfitPrimary}" CornerRadius="3" HorizontalAlignment="Stretch"/>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Margin="0,9,0,0" Visibility="{Binding HasReturns, Converter={StaticResource BoolVisDash}}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="ناقص مرتجعات" FontSize="12" Foreground="{StaticResource ProfitMut}"/>
+                  <TextBlock Text="{Binding ReturnsText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ProfitDanger}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <Border Height="6" CornerRadius="3" Background="{StaticResource ProfitChipBg}" Margin="0,5,0,0">
+                  <Border Background="{StaticResource ProfitDanger}" CornerRadius="3" HorizontalAlignment="Right"
+                          Width="{Binding ReturnsShare, Converter={StaticResource ShareW}}"/>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Margin="0,9,0,0">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="تكلفة البضاعة المباعة" FontSize="12" Foreground="{StaticResource ProfitMut}"/>
+                  <TextBlock Text="{Binding CostText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ProfitInk}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <Border Height="6" CornerRadius="3" Background="{StaticResource ProfitChipBg}" Margin="0,5,0,0">
+                  <Border Background="{StaticResource ProfitPrimary}" Opacity="0.55" CornerRadius="3" HorizontalAlignment="Right"
+                          Width="{Binding CostShare, Converter={StaticResource ShareW}}"/>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Margin="0,9,0,0">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="المصروفات" FontSize="12" Foreground="{StaticResource ProfitMut}"/>
+                  <TextBlock Text="{Binding ExpensesText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ProfitInk}"
+                             FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <Border Height="6" CornerRadius="3" Background="{StaticResource ProfitChipBg}" Margin="0,5,0,0">
+                  <Border Background="{StaticResource ProfitPrimary}" Opacity="0.35" CornerRadius="3" HorizontalAlignment="Right"
+                          Width="{Binding ExpensesShare, Converter={StaticResource ShareW}}"/>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProfitNotes}" Margin="22,0,22,0"/>
+
+            <Border Background="{StaticResource ProfitPrimary}" CornerRadius="0,0,24,24" Padding="22,14" Margin="0,14,0,0">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" MaxWidth="360">
+                  <Border CornerRadius="10" Padding="9,3" Background="#33FFFFFF" HorizontalAlignment="Left"
+                          Visibility="{Binding HasDelta, Converter={StaticResource BoolVisDash}}">
+                    <TextBlock Text="{Binding DeltaText}" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" FlowDirection="LeftToRight"/>
+                  </Border>
+                  <TextBlock Text="{Binding DeltaNote}" FontSize="11" Foreground="#CFE3DE" Margin="0,4,0,0"
+                             MaxWidth="360" TextWrapping="Wrap" TextAlignment="Right"
+                             Visibility="{Binding HasDelta, Converter={StaticResource BoolVisDash}}"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="صافي الربح" FontSize="11.5" Foreground="#CFE3DE"/>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding NetProfitText}" FontSize="34" FontWeight="ExtraBold" Foreground="#FFFFFF"
+                               FlowDirection="LeftToRight"/>
+                    <TextBlock Text="ج.م" FontSize="12" Foreground="#CFE3DE" VerticalAlignment="Bottom" Margin="6,0,0,8"/>
+                  </StackPanel>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+      </DataTemplate>
+
+      <views:ProfitCardVariantSelector x:Key="ProfitCardSelector" VariantA="{StaticResource ProfitCardA}" VariantB="{StaticResource ProfitCardB}"/>
+
+      <!-- One row of the manager list: what needs him, why, how much, and the screen it opens.
+           Grid, not DockPanel: under RTL the docks mirror, and the amount used to sit glued to the name. -->
+      <DataTemplate x:Key="ManagerRow">
+        <Border BorderBrush="{StaticResource ProfitLine}" BorderThickness="0,1,0,0" Padding="14,11">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Width="4" CornerRadius="2" Margin="0,3,10,3">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Setter Property="Background" Value="{StaticResource ProfitBarIdle}"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Severity}" Value="danger">
+                      <Setter Property="Background" Value="{StaticResource ProfitDanger}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Severity}" Value="warn">
+                      <Setter Property="Background" Value="{StaticResource ProfitWarn}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Severity}" Value="info">
+                      <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+              <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"
+                         TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Detail}" FontSize="11.5" Foreground="{DynamicResource Mut}" TextWrapping="Wrap"
+                         Visibility="{Binding HasDetail, Converter={StaticResource BoolVisDash}}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="{Binding AmountText}" FontSize="14.5" FontWeight="Bold" Margin="0,0,10,0"
+                         Foreground="{DynamicResource Ink}" FlowDirection="LeftToRight" VerticalAlignment="Center"
+                         Visibility="{Binding HasAmount, Converter={StaticResource BoolVisDash}}"/>
+              <Button Style="{StaticResource ProfitChip}" Content="افتح" Padding="12,5" VerticalAlignment="Center"
+                      Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                      CommandParameter="{Binding}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,2,6">
+
+      <!-- 1) What needs the owner today. Only real work: overdue cheques, overdue debts, low stock, rough dates. -->
+      <Border Style="{StaticResource CardPanel}" Padding="0">
+        <StackPanel>
+          <DockPanel Margin="16,12,16,10">
+            <Border DockPanel.Dock="Left" Background="{StaticResource ProfitSoft}" CornerRadius="10" Padding="9,2"
+                    VerticalAlignment="Center" Visibility="{Binding HasActions, Converter={StaticResource BoolVisDash}}">
+              <TextBlock Text="{Binding ActionsCountText}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource ProfitPrimaryDark}"/>
+            </Border>
+            <TextBlock Text="محتاج تدخلك" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+          </DockPanel>
+
+          <TextBlock Text="بشوف..." FontSize="12.5" Foreground="{DynamicResource Mut}" Margin="16,0,16,12"
+                     Visibility="{Binding IsLoadingActions, Converter={StaticResource BoolVisDash}}"/>
+          <TextBlock Text="مش قادر أجيب اللي محتاج تدخلك دلوقتي. جرّب تفتح الشاشة تاني." FontSize="12.5"
+                     Foreground="{StaticResource ProfitDanger}" Margin="16,0,16,12" TextWrapping="Wrap"
+                     Visibility="{Binding HasActionsError, Converter={StaticResource BoolVisDash}}"/>
+          <TextBlock Text="مفيش حاجة محتاجة تدخلك النهاردة." FontSize="13" Foreground="{DynamicResource Mut}" Margin="16,0,16,14"
+                     Visibility="{Binding HasNoActions, Converter={StaticResource BoolVisDash}}"/>
+
+          <ItemsControl ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource ManagerRow}"/>
+        </StackPanel>
+      </Border>
+
+      <!-- 2) The thin profit strip: same period control, same states, the full card one tap away. -->
+      <Border Margin="0,12,0,0" Background="{StaticResource ProfitSurface}" BorderBrush="{StaticResource ProfitLine}"
+              BorderThickness="1" CornerRadius="20" Padding="16,12" Effect="{StaticResource ProfitShadow}">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="صافي الربح" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource ProfitMut}"/>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Profit.NetProfitText}" FontSize="27" FontWeight="ExtraBold"
+                           Foreground="{StaticResource ProfitInk}" FlowDirection="LeftToRight"/>
+                <TextBlock Text="ج.م" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource ProfitPrimary}"
+                           VerticalAlignment="Bottom" Margin="5,0,0,6"/>
+                <Border CornerRadius="9" Padding="8,2" Background="{StaticResource ProfitSoft}" VerticalAlignment="Center"
+                        Margin="10,0,0,0" Visibility="{Binding Profit.HasDelta, Converter={StaticResource BoolVisDash}}">
+                  <TextBlock Text="{Binding Profit.DeltaText}" FontSize="11.5" FontWeight="Bold" FlowDirection="LeftToRight">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource ProfitPrimary}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Profit.DeltaUp}" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource ProfitDanger}"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Border>
+              </StackPanel>
+              <TextBlock Text="{Binding Profit.PeriodLabel}" FontSize="10.5" Foreground="{StaticResource ProfitFaint}"
+                         TextWrapping="Wrap" Margin="0,1,0,0"/>
+            </StackPanel>
+
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Profit.Bars}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                          Margin="14,0" Visibility="{Binding Profit.HasBars, Converter={StaticResource BoolVisDash}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Height="42" VerticalAlignment="Bottom"/></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Width="11" Height="{Binding Height}" CornerRadius="5" Margin="3,0" VerticalAlignment="Bottom"
+                          ToolTip="{Binding Tooltip}">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource ProfitBarIdle}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding IsNegative}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource ProfitDanger}"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left">
+              <Border Background="{StaticResource ProfitChipBg}" CornerRadius="14" Padding="10,5" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="من" FontSize="11.5" Foreground="{StaticResource ProfitMut}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                  <DatePicker Style="{StaticResource ProfitDatePicker}" FlowDirection="LeftToRight" Width="106"
+                              SelectedDate="{Binding Profit.FromDate, Mode=TwoWay}"/>
+                  <TextBlock Text="إلى" FontSize="11.5" Foreground="{StaticResource ProfitMut}" VerticalAlignment="Center" Margin="10,0,5,0"/>
+                  <DatePicker Style="{StaticResource ProfitDatePicker}" FlowDirection="LeftToRight" Width="106"
+                              SelectedDate="{Binding Profit.ToDate, Mode=TwoWay}"/>
+                </StackPanel>
+              </Border>
+
+              <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="الشهر الحالي" Command="{Binding Profit.CurrentMonthCommand}" Margin="6,0,0,0" Padding="11,5">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource ProfitChip}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Profit.IsCurrentMonthActive}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+              <Button Content="الشهر اللي فات" Command="{Binding Profit.LastMonthCommand}" Margin="6,0,0,0" Padding="11,5">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource ProfitChip}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Profit.IsLastMonthActive}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+              <Button Content="آخر ٣٠ يوم" Command="{Binding Profit.Last30DaysCommand}" Margin="6,0,0,0" Padding="11,5">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource ProfitChip}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Profit.IsLast30DaysActive}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+              <Button Content="السنة" Command="{Binding Profit.ThisYearCommand}" Margin="6,0,0,0" Padding="11,5">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource ProfitChip}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Profit.IsThisYearActive}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource ProfitPrimary}"/>
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+            </WrapPanel>
+            </StackPanel>
+          </Grid>
+
+          <ContentControl Content="{Binding Profit}" ContentTemplate="{StaticResource ProfitNotes}" Margin="0,8,0,0"/>
+
+          <ToggleButton Style="{StaticResource ProfitToggle}" Content="التفاصيل" IsChecked="{Binding ShowFullCard, Mode=TwoWay}"
+                        HorizontalAlignment="Left" Margin="0,8,0,0"/>
+          <ContentControl Content="{Binding Profit}" ContentTemplate="{StaticResource ProfitCardA}" Margin="0,10,0,0"
+                          Visibility="{Binding ShowFullCard, Converter={StaticResource BoolVisDash}}"/>
+        </StackPanel>
+      </Border>
+
+      <!-- 3) Today's numbers, one line: no big tiles on the manager screen. -->
+      <Border Style="{StaticResource CardPanel}" Padding="6,9" Margin="0,10,0,0">
+        <UniformGrid Rows="1" Columns="5">
+          <StackPanel Margin="10,0">
+            <TextBlock Text="مبيعات النهاردة" FontSize="10.5" Foreground="{DynamicResource Mut}"/>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding TodaySales}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource PrimaryDark}" FlowDirection="LeftToRight"/>
+              <TextBlock Text=" ج" FontSize="10.5" VerticalAlignment="Bottom" Foreground="{DynamicResource Mut}"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Margin="10,0">
+            <TextBlock Text="مقبوضات النهاردة" FontSize="10.5" Foreground="{DynamicResource Mut}"/>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding TodayReceipts}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Success}" FlowDirection="LeftToRight"/>
+              <TextBlock Text=" ج" FontSize="10.5" VerticalAlignment="Bottom" Foreground="{DynamicResource Mut}"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Margin="10,0">
+            <TextBlock Text="النقدية في الدرج" FontSize="10.5" Foreground="{DynamicResource Mut}"/>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding CashInDrawer}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Ink}" FlowDirection="LeftToRight"/>
+              <TextBlock Text=" ج" FontSize="10.5" VerticalAlignment="Bottom" Foreground="{DynamicResource Mut}"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Margin="10,0">
+            <TextBlock Text="شيكات ليك" FontSize="10.5" Foreground="{DynamicResource Mut}"/>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding IncomingCheques}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Warning}" FlowDirection="LeftToRight"/>
+              <TextBlock Text=" ج" FontSize="10.5" VerticalAlignment="Bottom" Foreground="{DynamicResource Mut}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding IncomingNote}" FontSize="9.5" Foreground="{DynamicResource Mut}" TextWrapping="Wrap"/>
+          </StackPanel>
+          <StackPanel Margin="10,0">
+            <TextBlock Text="شيكات عليك" FontSize="10.5" Foreground="{DynamicResource Mut}"/>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding OutgoingCheques}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Warning}" FlowDirection="LeftToRight"/>
+              <TextBlock Text=" ج" FontSize="10.5" VerticalAlignment="Bottom" Foreground="{DynamicResource Mut}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding OutgoingNote}" FontSize="9.5" Foreground="{DynamicResource Mut}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </UniformGrid>
+      </Border>
+
+      <!-- 4) Today's movements, same history view as before; an honest line instead of an empty grey table. -->
+      <Border Style="{StaticResource CardPanel}" Margin="0,10,0,0">
+        <StackPanel><TextBlock Text="سجل مبيعات اليوم والمرتجعات والإلغاءات" FontWeight="Bold" Foreground="{DynamicResource Ink}" Margin="0,0,0,6"/>
+          <TextBlock Text="مفيش حركة مبيعات النهاردة لسه." FontSize="12.5" Foreground="{DynamicResource Mut}" Margin="2,4,2,10"
+                     Visibility="{Binding HasNoSalesHistory, Converter={StaticResource BoolVisDash}}"/>
+          <Border Height="180" Visibility="{Binding HasSalesHistory, Converter={StaticResource BoolVisDash}}">
+            <views:AccountingHistoryView DataContext="{Binding SalesHistory}"/>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

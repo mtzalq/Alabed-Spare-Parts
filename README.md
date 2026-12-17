@@ -37,16 +37,16 @@
 قاعدة البيانات الافتراضية:
 
 ```text
-%LocalAppData%\Rewaq\rewaq-trial.db
+%LocalAppData%\Alabed\alabed-trial.db
 ```
 
 وضع التدريب يستخدم:
 
 ```text
-%LocalAppData%\Rewaq\rewaq-training.db
+%LocalAppData%\Alabed\alabed-training.db
 ```
 
-اسم المجلد والملف ما زالا `Rewaq` داخليًا للحفاظ على توافق البيانات الحالية؛ اسم المنتج الظاهر هو «العابد لقطع الغيار». تغيير المسار قرار ترحيل بيانات، وليس إعادة تسمية شكلية.
+مسار البيانات وأسماء الملفات تحمل هوية **Alabed** كاملة. أي قاعدة بيانات من نسخة أقدم يجب نسخها أو ترحيلها صراحة إلى هذا المسار قبل الاعتماد عليها.
 
 ## المتطلبات
 
@@ -63,47 +63,47 @@
 من جذر المستودع:
 
 ```powershell
-dotnet restore Rewaq.slnx
-dotnet build Rewaq.slnx -c Release
-dotnet test Rewaq.slnx -c Release
+dotnet restore Alabed.slnx
+dotnet build Alabed.slnx -c Release
+dotnet test Alabed.slnx -c Release
 ```
 
 تشغيل التطبيق أثناء التطوير على Windows:
 
 ```powershell
-dotnet run --project Rewaq.Presentation -c Release
+dotnet run --project Alabed.Presentation -c Release
 ```
 
 وضع التدريب:
 
 ```powershell
-dotnet run --project Rewaq.Presentation -c Release -- --training
+dotnet run --project Alabed.Presentation -c Release -- --training
 ```
 
 إعادة إنشاء بيانات التدريب:
 
 ```powershell
-dotnet run --project Rewaq.Presentation -c Release -- --training --fresh-training
+dotnet run --project Alabed.Presentation -c Release -- --training --fresh-training
 ```
 
 نشر نسخة Windows x64 ذاتية الاحتواء (أمر مقترح، يحتاج تجربة على جهاز نظيف):
 
 ```powershell
-dotnet publish Rewaq.Presentation -c Release -r win-x64 --self-contained true
+dotnet publish Alabed.Presentation -c Release -r win-x64 --self-contained true
 ```
 
 ## بنية المستودع
 
 ```text
-Rewaq.Domain/             الكيانات والقيم وقواعد المخزون والتسعير
-Rewaq.Application/        خدمات الأعمال والـ ports والـ DTOs
-Rewaq.Infrastructure/     EF Core وSQLite والترقيات والتريجرز
-Rewaq.Composition/        جذر التركيب والـ gateways والنسخ الاحتياطي
-Rewaq.Presentation.Core/  ViewModels ومنطق الشاشات من دون WPF
-Rewaq.Presentation/       WPF Views والثيمات والطباعة على Windows
-Rewaq.Printing/           نماذج PDF/الطباعة والتفقيط
-Rewaq.Grid.Core/          منطق الجداول والتخطيط
-Rewaq.Grid.Presentation/  مساعدات إدخال وتنقل الجداول
+Alabed.Domain/             الكيانات والقيم وقواعد المخزون والتسعير
+Alabed.Application/        خدمات الأعمال والـ ports والـ DTOs
+Alabed.Infrastructure/     EF Core وSQLite والترقيات والتريجرز
+Alabed.Composition/        جذر التركيب والـ gateways والنسخ الاحتياطي
+Alabed.Presentation.Core/  ViewModels ومنطق الشاشات من دون WPF
+Alabed.Presentation/       WPF Views والثيمات والطباعة على Windows
+Alabed.Printing/           نماذج PDF/الطباعة والتفقيط
+Alabed.Grid.Core/          منطق الجداول والتخطيط
+Alabed.Grid.Presentation/  مساعدات إدخال وتنقل الجداول
 tests/                    اختبارات xUnit
 assets/sample-items.txt   أسماء أصناف اصطناعية للتدريب والاختبار فقط
 docs/                     التوثيق الحالي والتاريخي ومراجع التصميم

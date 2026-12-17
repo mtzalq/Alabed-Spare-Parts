@@ -1,0 +1,78 @@
+<!-- Cheques (BNK-02/03/04, PO-05): record, collect, bounce, due soon. Enter in the amount box records. -->
+<UserControl x:Class="Alabed.Views.ChequesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Alabed.Controls"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource CardPanel}" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Text="الشيكات" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+        <WrapPanel Margin="0,10,0,0">
+          <RadioButton GroupName="Dir" VerticalAlignment="Center" Content="وارد (من عميل)" IsChecked="{Binding IsIncoming}"/>
+          <RadioButton GroupName="Dir" Margin="12,0,0,0" VerticalAlignment="Center" Content="صادر (لمورد)"/>
+          <TextBlock Text="{Binding PartyLabel}" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="170" ItemsSource="{Binding Parties}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedParty}"/>
+          <TextBlock Text="رقم الشيك:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="110" FlowDirection="LeftToRight" Text="{Binding NumberText, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="البنك:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="130" Text="{Binding Bank, UpdateSourceTrigger=PropertyChanged}"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+          <TextBlock Text="الاستحقاق:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ctl:DateField Text="{Binding DueDateText}" Width="130"/>
+          <TextBlock Text="المبلغ (ج):" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="110" FlowDirection="LeftToRight" Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding RecordCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <TextBlock Text="ملاحظات:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="220" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding RecordCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <Button Style="{StaticResource BtnPrimary}" Margin="14,0,0,0" Content="سجّل الشيك" Command="{Binding RecordCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0" Margin="0,0,0,10">
+      <DataGrid Style="{StaticResource AlabedGrid}" BorderThickness="0" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsReadOnly="True" CanUserAddRows="False" SelectionUnit="FullRow">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="النوع" Width="60" Binding="{Binding DirectionText, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الطرف" Width="*" Binding="{Binding Party, Mode=OneWay}"/>
+          <DataGridTextColumn Header="رقم الشيك" Width="100" Binding="{Binding Number, Mode=OneWay}"/>
+          <DataGridTextColumn Header="البنك" Width="110" Binding="{Binding Bank, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الاستحقاق" Width="100" Binding="{Binding DueText, Mode=OneWay}"/>
+          <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="المبلغ" Width="100" Binding="{Binding AmountText, Mode=OneWay}" ElementStyle="{StaticResource NumCell}"/>
+          <DataGridTextColumn Header="الحالة" Width="220" Binding="{Binding StatusText, Mode=OneWay}"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+    <Border Grid.Row="2" Style="{StaticResource CardPanel}">
+      <StackPanel>
+        <TextBlock Text="{Binding Message}" Margin="0,0,0,8" TextWrapping="Wrap" FontWeight="Bold">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <WrapPanel>
+          <Border Style="{StaticResource Chip}"><TextBlock Foreground="{DynamicResource PrimaryDark}" FontWeight="ExtraBold"><Run Text="شيكات واردة تحت التحصيل (ج): "/><Run Text="{Binding PendingTotalText, Mode=OneWay}"/></TextBlock></Border>
+          <Border Margin="8,0,0,0" BorderBrush="{DynamicResource Warning}"><Border.Style><Style TargetType="Border" BasedOn="{StaticResource Chip}"><Style.Triggers><DataTrigger Binding="{Binding DueSoonText}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style><TextBlock Foreground="{DynamicResource Warning}" FontWeight="Bold" Text="{Binding DueSoonText}"/></Border>
+          <ComboBox Margin="14,0,0,0" Width="130" ItemsSource="{x:Static vm:ChequesViewModel.StatusFilters}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFilter}"
+                    xmlns:vm="clr-namespace:Alabed.Presentation.Core.Cheques;assembly=Alabed.Presentation.Core"/>
+          <CheckBox Margin="10,0,0,0" VerticalAlignment="Center" IsChecked="{Binding DueSoonOnly}" Content="المستحق قريب والمتأخر بس"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+          <TextBlock Text="تحصيل في:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="140" ItemsSource="{Binding PaymentMethods}" DisplayMemberPath="Name" SelectedItem="{Binding CollectMethod}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="حصّل الشيك المحدد" Command="{Binding CollectCommand}"/>
+          <TextBlock Text="سبب الارتداد:" VerticalAlignment="Center" Margin="24,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="200" Text="{Binding BounceReason, UpdateSourceTrigger=PropertyChanged}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Foreground="{DynamicResource Danger}" Content="تسجيل ارتداد" Command="{Binding BounceCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>
