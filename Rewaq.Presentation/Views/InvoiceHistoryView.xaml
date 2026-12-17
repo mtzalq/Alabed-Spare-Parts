@@ -1,0 +1,68 @@
+<!-- Invoice history (D-UX-4/11): search, status and date filters, sortable table with a column
+     chooser, Excel/PDF export and print preview. One view serves sales and purchases. -->
+<UserControl x:Class="Rewaq.Views.InvoiceHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Rewaq.Controls"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolVisH"/>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Style="{StaticResource CardPanel}" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+        <WrapPanel Margin="0,10,0,0">
+          <TextBlock Text="رقم الفاتورة:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="140" FlowDirection="LeftToRight" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding RefreshCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <TextBlock Text="الحالة:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="120" ItemsSource="{Binding StatusOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedStatus}"/>
+          <TextBlock Text="من:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ctl:DateField Text="{Binding FromText}" Width="130"/>
+          <TextBlock Text="إلى:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ctl:DateField Text="{Binding ToText}" Width="130"/>
+          <Button Style="{StaticResource BtnPrimary}" Margin="14,0,0,0" Content="دوّر" Command="{Binding RefreshCommand}"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Style="{StaticResource Btn}" Content="تصدير Excel" Command="{Binding ExportExcelCommand}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="تصدير PDF" Command="{Binding ExportPdfCommand}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="معاينة وطباعة" Command="{Binding PreviewCommand}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="اعرض الفاتورة" Command="{Binding OpenInvoiceCommand}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="عدّل الفاتورة" Command="{Binding EditInvoiceCommand}" Foreground="{DynamicResource Warning}" ToolTip="تعديل فاتورة مترحّلة بسبب مكتوب. غير إلغاء الفاتورة." Visibility="{Binding CanOfferEdit, Converter={StaticResource BoolVisH}}"/>
+          <Button x:Name="ColumnsButton" Style="{StaticResource Btn}" Margin="8,0,0,0" Content="الأعمدة ▾" Click="OnColumns"/>
+          <Popup x:Name="ColumnsPopup" PlacementTarget="{Binding ElementName=ColumnsButton}" Placement="Bottom" StaysOpen="False">
+            <Border Style="{StaticResource CardPanel}"><StackPanel x:Name="ColumnsPanel"/></Border>
+          </Popup>
+          <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource Mut}"/>
+        </WrapPanel>
+        <TextBlock Text="{Binding Message}" Margin="0,8,0,0" TextWrapping="Wrap" FontWeight="Bold">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
+      <Grid>
+        <DataGrid x:Name="HistoryGrid" Style="{StaticResource RewaqGrid}" BorderThickness="0" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsReadOnly="True" CanUserAddRows="False" SelectionUnit="FullRow">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="الرقم" Width="90" Binding="{Binding NumberText, Mode=OneWay}"/>
+            <DataGridTextColumn Header="التاريخ" Width="100" Binding="{Binding DateText, Mode=OneWay}" SortMemberPath="DateSort"/>
+            <DataGridTextColumn Header="الساعة" Width="80" Binding="{Binding TimeText, Mode=OneWay}" SortMemberPath="TimeSort"/>
+            <DataGridTextColumn x:Name="ColParty" Width="*" Binding="{Binding PartyName, Mode=OneWay}"/>
+            <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="الإجمالي (ج)" Width="110" Binding="{Binding TotalText, Mode=OneWay}" SortMemberPath="TotalSort" ElementStyle="{StaticResource NumCell}"/>
+            <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="المدفوع (ج)" Width="110" Binding="{Binding PaidText, Mode=OneWay}" SortMemberPath="PaidSort" ElementStyle="{StaticResource NumCell}"/>
+            <DataGridTextColumn HeaderStyle="{StaticResource NumHeader}" Header="المتبقي (ج)" Width="110" Binding="{Binding RemainingText, Mode=OneWay}" SortMemberPath="RemainingSort" ElementStyle="{StaticResource NumCell}"/>
+            <DataGridTextColumn Header="الحالة" Width="100" Binding="{Binding StatusText, Mode=OneWay}"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="Margin" Value="12,0,12,0"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Text="{Binding EmptyText}" Foreground="{DynamicResource Mut}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Margin="30" TextWrapping="Wrap" TextAlignment="Center" Visibility="{Binding HasNoRows, Converter={StaticResource BoolVisH}}"/>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,108 @@
+<!-- Warehouse transfer (INV-07): from, to, items with quantity, post. Quantities are in the item's base unit. -->
+<UserControl x:Class="Rewaq.Views.StockTransferView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Rewaq.Controls"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources><BooleanToVisibilityConverter x:Key="BoolVisTR"/><local:NotNullToVisibilityConverter xmlns:local="clr-namespace:Rewaq" x:Key="NotNullVis"/></UserControl.Resources>
+  <Grid>
+  <Border Style="{StaticResource CardPanel}">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="تحويل بين المخازن" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+        <WrapPanel Margin="0,10,0,0">
+          <TextBlock Text="من مخزن:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="140" TabIndex="0" ItemsSource="{Binding Warehouses}" DisplayMemberPath="DisplayName" SelectedItem="{Binding FromWarehouse}"/>
+          <TextBlock Text="إلى مخزن:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ComboBox Width="140" TabIndex="1" ItemsSource="{Binding Destinations}" DisplayMemberPath="DisplayName" SelectedItem="{Binding ToWarehouse}"/>
+          <TextBlock Text="التاريخ:" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <ctl:DateField Text="{Binding DateText}" Width="130"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+          <TextBlock Text="مخزن جديد:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="160" TabIndex="3" Text="{Binding NewWarehouseName, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding AddWarehouseCommand}"/></TextBox.InputBindings>
+          </TextBox>
+          <Button Style="{StaticResource Btn}" TabIndex="4" Margin="8,0,0,0" Content="ضيف مخزن" Command="{Binding AddWarehouseCommand}"/>
+          <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="تعيين المخزن المختار كرئيسي" Command="{Binding SetMainCommand}" ToolTip="المخزن المختار في خانة (من مخزن) هيبقى هو الرئيسي"/>
+          <TextBlock Text="أضف صنف:" VerticalAlignment="Center" Margin="20,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="240" TabIndex="5" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+        </WrapPanel>
+        <ItemsControl ItemsSource="{Binding Results}" Margin="0,6,0,0">
+          <ItemsControl.ItemTemplate><DataTemplate>
+            <Button Content="{Binding Name}" HorizontalContentAlignment="Right" Margin="0,2" Padding="8,3"
+                    Command="{Binding DataContext.AddProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+          </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+        <TextBlock Text="{Binding Message}" Margin="0,0,0,8" TextWrapping="Wrap" FontWeight="Bold">          <TextBlock.Style>
+            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <Button Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,0,0,8" Content="تراجع" Command="{Binding UndoRemoveCommand}" Visibility="{Binding HasUndo, Converter={StaticResource BoolVisTR}}"/>
+        <WrapPanel>
+          <TextBlock Text="ملاحظات:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Ink}"/>
+          <TextBox Style="{StaticResource Field}" Width="260" TabIndex="20" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"><TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding TransferCommand}"/></TextBox.InputBindings></TextBox>
+          <Button Style="{StaticResource BtnPrimary}" TabIndex="21" Margin="10,0,0,0" Content="حوّل المخزون" Command="{Binding TransferCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+      <Expander DockPanel.Dock="Bottom" Margin="0,6,0,0" Header="التحويلات المرحّلة">
+        <StackPanel Margin="0,6,0,0">
+          <WrapPanel Margin="0,0,0,6">
+            <Button Style="{StaticResource Btn}" Content="إلغاء التحويل" Foreground="{DynamicResource Danger}" Command="{Binding OpenVoidTransferDialogCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Btn}" Content="طبع التحويل" Command="{Binding PrintTransferCommand}"/>
+          </WrapPanel>
+          <DataGrid Style="{StaticResource RewaqGrid}" ItemsSource="{Binding Posted}" SelectedItem="{Binding SelectedPosted}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" MaxHeight="170" SelectionUnit="FullRow">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="التحويل" Width="*" Binding="{Binding Line, Mode=OneWay}"/>
+              <DataGridTextColumn Header="الحالة" Width="240" Binding="{Binding StatusText, Mode=OneWay}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Expander>
+      <DataGrid Style="{StaticResource RewaqGrid}" Margin="0,8,0,0" ItemsSource="{Binding Lines}" IsReadOnly="True" CanUserAddRows="False" SelectionUnit="FullRow">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="#" Width="44" Binding="{Binding Index, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الصنف" Width="*" Binding="{Binding Name, Mode=OneWay}"/>
+          <DataGridTextColumn Header="الوحدة" Width="100" Binding="{Binding Unit, Mode=OneWay}"/>
+          <DataGridTemplateColumn Header="الكمية" Width="100">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <TextBox Style="{StaticResource Field}" FlowDirection="LeftToRight" Margin="4,2" Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"/>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="التشغيلة (صلاحية · متاح)" Width="260">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <ComboBox Margin="4,2" ItemsSource="{Binding Batches}" SelectedItem="{Binding SelectedBatch, Mode=TwoWay}"
+                        DisplayMemberPath="DisplayText" ToolTip="{Binding BatchText}"/>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="المتاح في مخزن المصدر" Width="150" Binding="{Binding AvailableText, Mode=OneWay}"/>
+          <DataGridTemplateColumn Width="70">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+              <Button Content="حذف" Margin="4,2" Padding="8,2"
+                      Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+  </Border>
+    <!-- stage 10.2: the same written-reason dialog the invoices use -->
+    <Grid Panel.ZIndex="10" Background="#66000000" Visibility="{Binding VoidDialog, Converter={StaticResource NotNullVis}}">
+      <Border Style="{StaticResource CardPanel}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" DataContext="{Binding VoidDialog}">
+        <StackPanel>
+          <TextBlock FontSize="17" FontWeight="ExtraBold" Foreground="{DynamicResource Danger}"><Run Text="إلغاء تحويل رقم "/><Run Text="{Binding InvoiceNumber, Mode=OneWay}"/></TextBlock>
+          <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Text="الكميات هترجع لمخزن المصدر بنفس قيمتها، والتحويل هيفضل ظاهر في اللستة وهو ملغي. اكتب سبب الإلغاء."/>
+          <TextBox Style="{StaticResource Field}" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock Text="{Binding Message}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Style="{StaticResource Btn}" Foreground="{DynamicResource Danger}" Content="تأكيد الإلغاء" Command="{Binding ConfirmCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Btn}" Content="رجوع" Command="{Binding CancelCommand}" IsCancel="True"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,34 @@
+<!-- Restore a backup (SYS-08): newest first, plain Arabic confirmation, result with the safety-copy location. -->
+<UserControl x:Class="Rewaq.Views.RestoreView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources><BooleanToVisibilityConverter x:Key="BoolVis"/></UserControl.Resources>
+  <Border Style="{StaticResource CardPanel}" MinWidth="480" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+    <StackPanel>
+      <TextBlock Text="استرجاع نسخة احتياطية" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+      <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Mut}"><Run Text="المجلد: "/><Run Text="{Binding FolderText, Mode=OneWay}"/></TextBlock>
+      <ListBox Margin="0,10,0,0" MaxHeight="260" ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" IsEnabled="{Binding CanPick}" DisplayMemberPath="Display"/>
+      <Border Margin="0,10,0,0" Padding="10" CornerRadius="9" BorderThickness="1" Background="{DynamicResource WarningBg}" BorderBrush="{DynamicResource WarningBorder}"
+              Visibility="{Binding IsConfirming, Converter={StaticResource BoolVis}}">
+        <StackPanel>
+          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Ink}"/>
+          <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Style="{StaticResource BtnPrimary}" Content="أيوه، استرجع" Command="{Binding ConfirmCommand}"/>
+            <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="لا، رجوع" Command="{Binding CancelCommand}" IsCancel="True"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="Bold" Margin="0,10,0,0">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+        <Button Style="{StaticResource BtnPrimary}" Content="استرجع" Command="{Binding AskCommand}" IsEnabled="{Binding CanPick}"/>
+        <Button Style="{StaticResource BtnPrimary}" Margin="8,0,0,0" Content="افتح البرنامج من جديد" Command="{Binding RestartCommand}" Visibility="{Binding IsDone, Converter={StaticResource BoolVis}}"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

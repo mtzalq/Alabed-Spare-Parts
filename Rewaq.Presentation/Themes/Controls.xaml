@@ -1,0 +1,175 @@
+<!-- Shared control styles. Every visual binds token keys only (PO-28/5): swap the skin dictionary, not the controls. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Card -->
+  <Style x:Key="CardPanel" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}"/>
+    <Setter Property="Padding" Value="12,10"/>
+  </Style>
+
+  <!-- Base button -->
+  <Style x:Key="Btn" TargetType="Button">
+    <Setter Property="FontFamily" Value="{DynamicResource FontBody}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="Padding" Value="14,8"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="BorderBrush" Value="{DynamicResource Primary}"/>
+              <Setter Property="Effect">
+                <Setter.Value><DropShadowEffect Color="#B45309" BlurRadius="10" ShadowDepth="0" Opacity="0.35"/></Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter Property="BorderBrush" Value="{DynamicResource Primary}"/>
+              <Setter Property="BorderThickness" Value="2"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Primary action -->
+  <Style x:Key="BtnPrimary" TargetType="Button" BasedOn="{StaticResource Btn}">
+    <Setter Property="Background" Value="{DynamicResource Primary}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Primary}"/>
+  </Style>
+
+  <!-- Dark action -->
+  <Style x:Key="BtnDark" TargetType="Button" BasedOn="{StaticResource Btn}">
+    <Setter Property="Background" Value="{DynamicResource NavBg}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource NavBg}"/>
+  </Style>
+
+  <!-- Danger action -->
+  <Style x:Key="BtnDanger" TargetType="Button" BasedOn="{StaticResource Btn}">
+    <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Danger}"/>
+  </Style>
+
+  <!-- Field (text input look) -->
+  <Style x:Key="Field" TargetType="TextBox">
+    <Setter Property="FontFamily" Value="{DynamicResource FontBody}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="FlowDirection" Value="RightToLeft"/>
+  </Style>
+
+  <!-- DataGrid (DEF-17 tokens; density default 32, DEF-20) -->
+  <!-- Header look for every grid (DEF-17 tokens). Per-type alignment styles below are based on it so a column HeaderStyle never loses the look. -->
+  <Style x:Key="RewaqColumnHeader" TargetType="DataGridColumnHeader">
+          <Setter Property="Background" Value="{DynamicResource GridHeaderBg}"/>
+          <Setter Property="Foreground" Value="{DynamicResource GridHeaderText}"/>
+          <Setter Property="FontWeight" Value="Bold"/>
+          <Setter Property="FontSize" Value="12"/>
+          <Setter Property="Padding" Value="10,7"/>
+          <Setter Property="HorizontalContentAlignment" Value="Left"/>
+          <Setter Property="BorderThickness" Value="0,0,1,0"/>
+          <Setter Property="BorderBrush" Value="#3A2010"/>
+        </Style>
+  <!-- One shared definition for number cells and their headers (right-aligned, Latin digits left-to-right). Header and cell of a number column use the same alignment. -->
+  <Style x:Key="NumCell" TargetType="TextBlock"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="HorizontalAlignment" Value="Right"/></Style>
+  <Style x:Key="NumCellPadded" TargetType="TextBlock" BasedOn="{StaticResource NumCell}"><Setter Property="Margin" Value="12,0,12,0"/></Style>
+  <Style x:Key="NumEdit" TargetType="TextBox"><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
+  <!-- Header alignment per column type, defined next to the cell styles so both use the same property and value (flow-relative): text columns = Left, number columns = Right. -->
+  <Style x:Key="NumHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource RewaqColumnHeader}"><Setter Property="HorizontalContentAlignment" Value="Right"/></Style>
+  <Style x:Key="RewaqGrid" TargetType="DataGrid">
+    <Setter Property="AutoGenerateColumns" Value="False"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="HeadersVisibility" Value="Column"/>
+    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GridBorder}"/>
+    <Setter Property="RowBackground" Value="{DynamicResource Card}"/>
+    <Setter Property="AlternatingRowBackground" Value="{DynamicResource GridRowAlt}"/>
+    <Setter Property="RowHeight" Value="{DynamicResource RowHeight}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource FontBody}"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="FlowDirection" Value="RightToLeft"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource GridBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="ColumnHeaderStyle" Value="{StaticResource RewaqColumnHeader}"/>
+    <Setter Property="CellStyle">
+      <Setter.Value>
+        <Style TargetType="DataGridCell">
+          <Setter Property="Padding" Value="10,4"/>
+          <Setter Property="BorderThickness" Value="0"/>
+          <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter Property="Background" Value="{DynamicResource GridSelectionBg}"/>
+              <Setter Property="Foreground" Value="{DynamicResource GridSelectionText}"/>
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Chip / pill -->
+  <Style x:Key="Chip" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Pill}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="Padding" Value="12,5"/>
+  </Style>
+
+  <!-- Bottom nav: floating, centered (PO-13 amended / owner 23653482 / PO-28/3) -->
+  <Style x:Key="BottomNav" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource NavBg}"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusNav}"/>
+    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Bottom"/>
+    <Setter Property="Margin" Value="0,0,0,12"/>
+    <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Effect">
+      <Setter.Value><DropShadowEffect Color="#32190500" BlurRadius="34" ShadowDepth="8" Opacity="0.38"/></Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Bottom-nav tab (shell). TODO: active-tab highlight needs a Current==item converter. -->
+  <Style x:Key="NavTab" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource NavText}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="Margin" Value="2,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}" BorderThickness="2" BorderBrush="Transparent">
+            <ContentPresenter HorizontalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource NavActive}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource NavText}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

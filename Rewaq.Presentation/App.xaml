@@ -1,0 +1,13 @@
+<Application x:Class="Rewaq.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Skins are swappable (PO-28/5). Only the skin file changes; controls bind to the same token keys. -->
+        <ResourceDictionary Source="Themes/Tokens.Modern.xaml"/>
+        <ResourceDictionary Source="Themes/Controls.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

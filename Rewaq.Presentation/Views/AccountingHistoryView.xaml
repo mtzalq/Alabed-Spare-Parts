@@ -1,0 +1,14 @@
+<UserControl x:Class="Rewaq.Views.AccountingHistoryView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ FlowDirection="RightToLeft">
+ <DataGrid Style="{StaticResource RewaqGrid}" ItemsSource="{Binding}" IsReadOnly="True" CanUserAddRows="False" AutoGenerateColumns="False" MaxHeight="220" MinHeight="60">
+  <DataGrid.Columns>
+   <DataGridTextColumn Header="تاريخ العمل" Width="105" Binding="{Binding DateText, Mode=OneWay}"/>
+   <DataGridTextColumn Header="نوع المستند" Width="110" Binding="{Binding KindText, Mode=OneWay}"/>
+   <DataGridTextColumn Header="الرقم" Width="90" Binding="{Binding Number, Mode=OneWay}"/>
+   <DataGridTextColumn Header="التأثير" Width="*" MinWidth="160" Binding="{Binding Effect, Mode=OneWay}"/>
+   <DataGridTextColumn Header="المبلغ (ج)" Width="110" Binding="{Binding AmountText, Mode=OneWay}"/>
+   <DataGridTextColumn Header="دقة التاريخ" Width="125" Binding="{Binding Accuracy, Mode=OneWay}"/>
+  </DataGrid.Columns>
+ </DataGrid>
+</UserControl>

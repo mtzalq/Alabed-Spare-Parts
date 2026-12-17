@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup><PackageReference Include="CommunityToolkit.Mvvm" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Rewaq.Application\Rewaq.Application.csproj" />
+    <ProjectReference Include="..\Rewaq.Domain\Rewaq.Domain.csproj" />
+    <ProjectReference Include="..\Rewaq.Printing\Rewaq.Printing.csproj" />
+    <ProjectReference Include="..\Rewaq.Grid.Core\Rewaq.Grid.Core.csproj" />
+    <ProjectReference Include="..\Rewaq.Grid.Presentation\Rewaq.Grid.Presentation.csproj" />
+  </ItemGroup>
+</Project>

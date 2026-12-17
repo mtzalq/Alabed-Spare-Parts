@@ -1,0 +1,16 @@
+<Solution>
+  <Project Path="Rewaq.Grid.Presentation/Rewaq.Grid.Presentation.csproj" />
+  <Project Path="Rewaq.Composition/Rewaq.Composition.csproj" />
+  <Project Path="Rewaq.Grid.Core/Rewaq.Grid.Core.csproj" />
+  <Project Path="Rewaq.Domain/Rewaq.Domain.csproj" />
+    <Project Path="Rewaq.Printing/Rewaq.Printing.csproj" />
+  <Project Path="Rewaq.Application/Rewaq.Application.csproj" />
+  <Project Path="Rewaq.Infrastructure/Rewaq.Infrastructure.csproj" />
+  <Project Path="tests/Rewaq.Domain.Tests/Rewaq.Domain.Tests.csproj" />
+    <Project Path="tests/Rewaq.Printing.Tests/Rewaq.Printing.Tests.csproj" />
+  <Project Path="tests/Rewaq.Application.Tests/Rewaq.Application.Tests.csproj" />
+  <Project Path="tests/Rewaq.Infrastructure.Tests/Rewaq.Infrastructure.Tests.csproj" />
+  <Project Path="Rewaq.Presentation.Core/Rewaq.Presentation.Core.csproj" />
+  <Project Path="Rewaq.Presentation/Rewaq.Presentation.csproj" />
+  <Project Path="tests/Rewaq.Presentation.Core.Tests/Rewaq.Presentation.Core.Tests.csproj" />
+</Solution>

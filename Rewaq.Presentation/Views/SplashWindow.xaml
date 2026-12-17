@@ -1,0 +1,15 @@
+<!-- First launch: seeding the trial data takes several seconds. Shows progress instead of a frozen blank screen. -->
+<Window x:Class="Rewaq.Views.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="العابد لقطع الغيار" Width="460" Height="190" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" FontFamily="{DynamicResource FontBody}" Background="{DynamicResource Card}">
+  <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="28">
+    <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="العابد لقطع الغيار" FontSize="26" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}" HorizontalAlignment="Center"/>
+      <TextBlock x:Name="Msg" Margin="0,12,0,14" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" Foreground="{DynamicResource Ink}"
+                 Text="بنجهّز بيانات التجربة أول مرة. ممكن ياخد حوالي ١٠ ثواني، متقفلش البرنامج."/>
+      <ProgressBar IsIndeterminate="True" Height="8" Foreground="{DynamicResource Primary}"/>
+    </StackPanel>
+  </Border>
+</Window>

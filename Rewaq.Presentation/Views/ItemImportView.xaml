@@ -1,0 +1,37 @@
+<!-- Items import (DEF-108): pick a file, preview, confirm, import names only. -->
+<UserControl x:Class="Rewaq.Views.ItemImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{DynamicResource FontBody}" FlowDirection="RightToLeft">
+  <UserControl.Resources>
+    <Style x:Key="ShownConfirm" TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers><DataTrigger Binding="{Binding IsConfirming}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style>
+  </UserControl.Resources>
+  <Border Style="{StaticResource CardPanel}">
+    <StackPanel>
+      <TextBlock Text="استيراد أصناف من ملف" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource Ink}"/>
+      <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Text="اختار ملف فيه أسماء الأصناف (txt أو csv أو xlsx)، الأسماء في أول عمود. هيتضافوا بالاسم بس، من غير سعر ولا كمية."/>
+      <WrapPanel>
+        <Button Style="{StaticResource Btn}" Content="اختار ملف..." Command="{Binding PickFileCommand}"/>
+        <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource Ink}" FlowDirection="LeftToRight"/>
+      </WrapPanel>
+      <TextBlock Text="{Binding PreviewText}" Margin="0,12,0,0" TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Ink}"/>
+      <ItemsControl ItemsSource="{Binding Sample}" Margin="0,8,0,0">
+        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2" Foreground="{DynamicResource Ink}"/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding Message}" Margin="0,12,0,8" TextWrapping="Wrap" FontWeight="Bold">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Success}"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></DataTrigger></Style.Triggers></Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <WrapPanel>
+        <Button Style="{StaticResource BtnPrimary}" Content="استورد" Command="{Binding AskConfirmCommand}" IsEnabled="{Binding CanAskConfirm}"/>
+      </WrapPanel>
+      <WrapPanel Style="{StaticResource ShownConfirm}" Margin="0,8,0,0">
+        <Button Style="{StaticResource BtnPrimary}" Content="أيوه، ضيف الأصناف" Command="{Binding ConfirmImportCommand}"/>
+        <Button Style="{StaticResource Btn}" Margin="8,0,0,0" Content="لا، خلّيها" Command="{Binding CancelConfirmCommand}"/>
+      </WrapPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

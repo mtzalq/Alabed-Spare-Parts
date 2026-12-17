@@ -1,0 +1,65 @@
+# .NET build output
+**/bin/
+**/obj/
+artifacts/
+publish/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDEs and editors
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# Local application data: never commit a shop database or backup
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+Backups/
+autosave/
+autosave-training/
+rewaq-*.db
+alabed-*.db
+
+# Local exports and generated documents
+exports/
+*.pdf
+*.xlsx
+*.csv
+!docs/**/*.csv
+
+# Release packages and binaries
+*.zip
+*.7z
+*.rar
+*.part
+*.part[0-9]*
+*.exe
+*.dll
+*.pdb
+*.msi
+*.nupkg
+
+# Secrets and machine-local configuration
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+*.key
+*.pem
+secrets.json
+
+# Operating-system noise
+.DS_Store
+Thumbs.db
+Desktop.ini
